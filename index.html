@@ -1,0 +1,3454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>探究环境因素对光合作用强度的影响 — 对照实验</title>
+<script src="echarts.min.js"></script>
+<script>if(typeof echarts==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"><\/script>')}</script>
+<script src="llm.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--acc:#52b788;--bg:#0b1623;--card:rgba(255,255,255,.05);--brd:rgba(255,255,255,.09);--txt:#d8e0e8;--dim:#6b7f94}
+body{font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+header{text-align:center;padding:32px 20px 12px}
+header h1{font-size:2rem;background:linear-gradient(135deg,#52b788,#74c69d,#b7e4c7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header p{color:var(--dim);font-size:.92rem;margin-top:6px}
+.top-bar{max-width:1440px;margin:16px auto;padding:0 20px;display:flex;gap:14px;flex-wrap:wrap;align-items:stretch}
+.top-bar>*{margin:7px}
+.top-card{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:16px 20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.top-card.materials{flex:1;min-width:280px}
+.top-card.actions{display:flex;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+.section-label{font-size:.75rem;color:var(--dim);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px}
+.mat-row{display:flex;gap:10px;flex-wrap:wrap}
+.mat-row>*{margin:5px}
+.mat-btn{background:rgba(255,255,255,.04);border:2px solid transparent;border-radius:10px;padding:8px 14px;cursor:pointer;transition:.25s;display:flex;align-items:center;gap:8px;color:var(--txt);font-family:inherit;font-size:.85rem}
+.mat-btn:hover{background:rgba(82,183,136,.1);border-color:rgba(82,183,136,.25)}
+.mat-btn.active{background:rgba(82,183,136,.14);border-color:var(--acc);box-shadow:0 0 14px rgba(82,183,136,.18)}
+.mat-btn .ico{font-size:1.3rem}
+.btn{padding:10px 20px;border:none;border-radius:10px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit;transition:.25s}
+.equip-tool-btn.done{opacity:.5;border-color:rgba(82,183,136,.3);background:rgba(82,183,136,.08)}
+.equip-tool-btn.done::after{content:' ✅';font-size:.7rem}
+.equip-tool-btn[disabled]{opacity:.35;pointer-events:none}
+.pump-btn{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 16px;cursor:pointer;color:var(--txt);font-family:inherit;font-size:.82rem;transition:.25s;text-align:center;width:160px}
+.pump-btn:hover{background:rgba(82,183,136,.12);border-color:rgba(82,183,136,.3)}
+.pump-btn:disabled{opacity:.35;pointer-events:none}
+.btn-add{background:linear-gradient(135deg,#2d6a4f,#52b788);color:#fff;}
+.btn-add:hover{box-shadow:0 4px 18px rgba(82,183,136,.35)}
+.btn-start{background:linear-gradient(135deg,#1a6b9a,#3498db);color:#fff;}
+.btn-start:hover{box-shadow:0 4px 18px rgba(52,152,219,.35)}
+.btn-start.running{background:linear-gradient(135deg,#b85252,#d97777)}
+.btn-clear{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid var(--brd);}
+.btn-clear:hover{background:rgba(255,255,255,.12)}
+.groups-wrap{max-width:1440px;margin:16px auto;padding:0 20px}
+.groups-scroll{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.groups-scroll>*{margin:0 8px}
+.groups-scroll>*:first-child{margin-left:0}
+.groups-scroll::-webkit-scrollbar{height:6px}
+.groups-scroll::-webkit-scrollbar-thumb{background:rgba(82,183,136,.3);border-radius:3px}
+.group-card{flex:0 0 360px;scroll-snap-align:start;background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:scaleIn .35s ease}
+.group-card .group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.group-card .group-label{font-size:.95rem;font-weight:600}
+.group-card .group-tag{font-size:.7rem;padding:2px 10px;border-radius:20px;background:rgba(82,183,136,.12);color:var(--acc)}
+.group-card .remove-btn{background:none;border:none;color:#aa5555;font-size:1.1rem;cursor:pointer;padding:2px 6px;border-radius:6px}
+.group-card .remove-btn:hover{background:rgba(170,85,85,.15)}
+.g-slider{margin-bottom:10px}
+.g-slider .g-row{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:3px}
+.g-slider .g-row .g-lbl{color:var(--dim)}
+.g-slider .g-row .g-val{color:var(--acc);font-weight:600}
+.g-slider input[type=range]{-webkit-appearance:none;;height:4px;background:rgba(255,255,255,.1);border-radius:2px;outline:none}
+.g-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--acc);cursor:pointer;box-shadow:0 0 6px rgba(82,183,136,.4)}
+.g-slider input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--acc);cursor:pointer;border:none;box-shadow:0 0 6px rgba(82,183,136,.4)}
+.g-slider input[type=range]::-moz-range-track{height:4px;background:rgba(255,255,255,.1);border-radius:2px}
+.g-colors{display:flex;gap:5px;margin-bottom:10px}
+.g-colors>*{margin:0 2px}
+.g-cbtn{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:.2s}
+.g-cbtn:hover{transform:scale(1.15)}
+.g-cbtn.active{border-color:#fff;box-shadow:0 0 8px currentColor}
+.group-canvas-wrap{border-radius:10px;overflow:hidden;background:#091825}
+.group-canvas-wrap canvas{display:block;width:100%;height:270px}
+.o2-display{margin-top:8px;display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(82,183,136,.06);border:1px solid rgba(82,183,136,.12);border-radius:8px}
+.o2-display .o2-icon{font-size:1.4rem}
+.o2-display .o2-info{flex:1}
+.o2-display .o2-label{font-size:.7rem;color:var(--dim)}
+.o2-display .o2-val{font-size:1.1rem;font-weight:700;color:var(--acc)}
+.o2-bar-wrap{height:4px;background:rgba(255,255,255,.06);border-radius:2px;margin-top:4px;overflow:hidden}
+.o2-bar{height:100%;background:linear-gradient(90deg,#2d6a4f,#52b788);border-radius:2px;transition:width .5s}
+.phenomena{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.phenomena>*{margin:3px}
+.pheno-tag{font-size:.72rem;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.06);color:var(--dim);border:1px solid rgba(255,255,255,.08);transition:.3s}
+.pheno-tag.p-good{background:rgba(82,183,136,.12);color:#7dcea0;border-color:rgba(82,183,136,.25)}
+.pheno-tag.p-mid{background:rgba(241,196,15,.1);color:#f0c040;border-color:rgba(241,196,15,.2)}
+.pheno-tag.p-bad{background:rgba(231,76,60,.1);color:#e07060;border-color:rgba(231,76,60,.2)}
+.result-area{max-width:1440px;margin:20px auto;padding:0 20px}
+.rcard{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);margin-bottom:20px}
+.rcard h3{color:var(--acc);margin-bottom:14px;font-size:1rem}
+.rtable-wrap{overflow-x:auto}
+.rtable{;border-collapse:separate;border-spacing:0;min-width:860px}
+.rtable th,.rtable td{padding:10px 12px;text-align:center;font-size:.8rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.rtable th{color:var(--dim);font-weight:500;font-size:.72rem;text-transform:uppercase;letter-spacing:.8px}
+.rtable td{color:var(--txt)}
+.rtable tr:last-child td{border-bottom:none}
+.rtable tr:hover td{background:rgba(82,183,136,.04)}
+.pheno-cell{display:flex;align-items:center;justify-content:center;gap:6px}
+.pheno-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pheno-dot.high{background:#52b788;box-shadow:0 0 6px rgba(82,183,136,.5)}
+.pheno-dot.mid{background:#f0c040;box-shadow:0 0 6px rgba(240,192,64,.4)}
+.pheno-dot.low{background:#e07060;box-shadow:0 0 6px rgba(224,112,96,.4)}
+.o2-cell{font-weight:700;color:var(--acc);white-space:nowrap}
+.conclusion-box{margin-top:16px;padding:14px 18px;background:rgba(82,183,136,.06);border:1px solid rgba(82,183,136,.15);border-radius:10px;font-size:.85rem;line-height:1.7;color:var(--dim)}
+.conclusion-box strong{color:var(--acc)}
+.charts-area{max-width:1440px;margin:0 auto;padding:0 20px}
+.charts-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.charts-header h3{color:var(--acc);font-size:1rem}
+.chart-tabs{display:flex;gap:6px}
+.chart-tabs>*{margin:0 3px}
+.chart-tab{padding:6px 16px;border-radius:20px;font-size:.8rem;border:1px solid var(--brd);background:transparent;color:var(--dim);cursor:pointer;font-family:inherit;transition:.25s}
+.chart-tab:hover{border-color:rgba(82,183,136,.3);color:var(--txt)}
+.chart-tab.active{background:rgba(82,183,136,.15);border-color:var(--acc);color:var(--acc)}
+.chart-box{height:380px}
+.charts-row{display:flex;gap:16px;align-items:flex-start}
+.charts-row>*{flex:1;min-width:0}
+.ai-chart-wrap{position:relative}
+.ai-chart-box{height:380px;border:1px dashed rgba(82,183,136,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.015);position:relative;overflow:hidden}
+.ai-placeholder{position:absolute;top:0;left:0;width:100%;height:100%;z-index:20;background:rgba(10,30,50,.92);text-align:center;color:var(--dim)}
+.ai-prompt-content,.ai-loading-content{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;padding:20px}
+.ai-placeholder .ai-icon{font-size:2.4rem;margin-bottom:12px}
+.ai-placeholder .ai-text{font-size:.85rem;margin-bottom:16px}
+.ai-loading{display:inline-block;width:36px;height:36px;border:3px solid rgba(82,183,136,.15);border-top-color:var(--acc);border-radius:50%;animation:ai-spin .8s linear infinite;margin-bottom:14px}
+@keyframes ai-spin{to{transform:rotate(360deg)}}
+.ai-btn{padding:10px 28px;border-radius:24px;font-size:.85rem;font-weight:600;border:1.5px solid var(--acc);background:rgba(82,183,136,.1);color:var(--acc);cursor:pointer;font-family:inherit;transition:.3s;letter-spacing:.5px}
+.ai-btn:hover{background:rgba(82,183,136,.2);box-shadow:0 0 20px rgba(82,183,136,.15);transform:translateY(-1px)}
+.ai-btn.done{border-color:#e67e22;color:#e67e22;background:rgba(230,126,34,.08)}
+.ai-explain{margin-top:10px;padding:12px 14px;background:rgba(82,183,136,.04);border:1px solid rgba(82,183,136,.12);border-radius:10px;font-size:.78rem;line-height:1.8;color:var(--dim);display:none}
+.ai-explain.show{display:block}
+.ai-explain .ae-title{font-size:.82rem;font-weight:600;color:var(--acc);margin-bottom:8px}
+.ai-explain .ae-phase{margin-bottom:6px;padding-left:10px;border-left:2px solid rgba(82,183,136,.25)}
+.ai-explain .ae-phase:last-child{margin-bottom:0}
+.ai-explain .ae-name{color:var(--txt);font-weight:500}
+.ai-explain .ae-desc{color:var(--dim)}
+.export-area{max-width:1440px;margin:0 auto;padding:0 20px 40px}
+.export-grid{display:-webkit-flex;display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+.export-grid>*{flex:1 1 220px;min-width:220px;margin:7px}
+.export-item{background:rgba(255,255,255,.03);border:1px solid var(--brd);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:.3s}
+.export-item:hover{background:rgba(82,183,136,.08);border-color:rgba(82,183,136,.25);transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,0,0,.3)}
+.export-item .ei{font-size:2.2rem;margin-bottom:10px}
+.export-item .et{font-size:.95rem;font-weight:600;color:var(--txt);margin-bottom:4px}
+.export-item .ed{font-size:.75rem;color:var(--dim)}
+.fab{position:fixed;bottom:20px;right:20px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#2d6a4f,var(--acc));border:none;color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 4px 18px rgba(82,183,136,.35);transition:.25s;z-index:100}
+.fab:hover{transform:scale(1.1) rotate(10deg)}
+.chat-fab{position:fixed;bottom:80px;right:20px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#1a6b9a,#3498db);border:none;color:#fff;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 18px rgba(52,152,219,.4);transition:.25s;z-index:100}
+.chat-fab:hover{transform:scale(1.1);box-shadow:0 6px 24px rgba(52,152,219,.5)}
+.chat-panel{position:fixed;bottom:140px;right:20px;width:400px;height:540px;background:#111e2b;border:1px solid rgba(82,183,136,.15);border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,.6);z-index:300;display:none;flex-direction:column;overflow:hidden;animation:scaleIn .25s ease}
+.chat-panel.show{display:flex}
+.chat-head{padding:14px 18px;background:rgba(82,183,136,.06);border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between}
+.chat-head .ch-title{font-size:.9rem;font-weight:600;color:var(--acc)}
+.chat-head .ch-close{background:none;border:none;color:var(--dim);font-size:1.2rem;cursor:pointer;padding:4px 8px;border-radius:6px}
+.chat-head .ch-close:hover{background:rgba(255,255,255,.1)}
+.chat-messages{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.chat-messages::-webkit-scrollbar{width:4px}
+.chat-messages::-webkit-scrollbar-thumb{background:rgba(82,183,136,.2);border-radius:2px}
+.chat-msg{max-width:85%;padding:10px 14px;border-radius:12px;font-size:.82rem;line-height:1.7;word-break:break-word;white-space:pre-wrap}
+.chat-msg.user{align-self:flex-end;background:rgba(82,183,136,.15);color:var(--txt);border-bottom-right-radius:4px}
+.chat-msg.ai{align-self:flex-start;background:rgba(255,255,255,.06);color:var(--txt);border-bottom-left-radius:4px}
+.chat-msg.ai.error{color:#e07060;background:rgba(231,76,60,.08)}
+.chat-msg.system{align-self:center;background:transparent;color:var(--dim);font-size:.75rem;text-align:center;padding:4px 10px}
+.chat-msg.ai{white-space:normal}
+.chat-msg.ai p{margin:0 0 8px}
+.chat-msg.ai p:last-child{margin-bottom:0}
+.chat-msg.ai ul,.chat-msg.ai ol{margin:6px 0 8px 18px;padding:0}
+.chat-msg.ai li{margin:3px 0}
+.chat-msg.ai strong{color:#e7f4ed;font-weight:700}
+.chat-msg.ai code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:4px;padding:1px 4px;color:#b7e4c7}
+.chat-msg.ai pre{margin:8px 0;padding:8px 10px;overflow:auto;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-radius:8px;white-space:pre-wrap}
+.chat-msg.ai pre code{background:transparent;border:none;padding:0;color:#d8e0e8}
+.chat-msg.ai h4{font-size:.9rem;margin:2px 0 6px;color:var(--acc)}
+.chat-cursor{display:inline-block;width:2px;height:14px;background:var(--acc);margin-left:2px;animation:chat-blink .6s infinite}
+@keyframes chat-blink{0%,100%{opacity:1}50%{opacity:0}}
+.chat-input-area{padding:12px 14px;border-top:1px solid rgba(255,255,255,.06);display:flex;gap:8px;align-items:flex-end}
+.chat-input-area textarea{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;color:var(--txt);font-family:inherit;font-size:.82rem;resize:none;outline:none;max-height:80px;line-height:1.5}
+.chat-input-area textarea:focus{border-color:rgba(82,183,136,.4)}
+.chat-input-area .chat-send{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2d6a4f,#52b788);border:none;color:#fff;font-size:1rem;cursor:pointer;transition:.2s;flex-shrink:0}
+.chat-input-area .chat-send:hover{transform:scale(1.08);box-shadow:0 3px 12px rgba(82,183,136,.3)}
+.chat-input-area .chat-send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+@media(max-width:500px){.chat-panel{width:calc(100vw - 20px);right:10px;bottom:140px;height:60vh}}
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:#152535;border:1px solid var(--brd);border-radius:18px;padding:28px;max-width:580px;width:92%;max-height:80vh;overflow-y:auto;animation:scaleIn .25s ease}
+.modal h2{color:var(--acc);margin-bottom:14px}
+.modal p{line-height:1.8;margin-bottom:10px;font-size:.88rem;color:var(--dim)}
+.modal .formula{background:rgba(82,183,136,.08);border:1px solid rgba(82,183,136,.2);border-radius:10px;padding:14px;text-align:center;font-size:1.05rem;color:var(--acc);margin:14px 0}
+.modal-close{background:rgba(255,255,255,.1);border:none;color:var(--txt);padding:8px 22px;border-radius:8px;cursor:pointer;font-family:inherit;margin-top:10px}
+.modal-close:hover{background:rgba(255,255,255,.18)}
+.no-groups{text-align:center;padding:60px 20px;color:var(--dim);font-size:.95rem}
+.no-groups .big-icon{font-size:3rem;margin-bottom:12px;opacity:.5}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:#1e3a2f;border:1px solid var(--acc);color:var(--acc);padding:12px 28px;border-radius:10px;font-size:.9rem;z-index:999;transition:transform .4s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+#opBenchCard{padding:16px 20px!important}
+#opBenchCard .section-label{font-size:.98rem!important;font-weight:800;color:rgba(218,244,228,.92)!important;letter-spacing:.8px}
+#opStepLabel{font-size:1.02rem!important;line-height:1.5;font-weight:700;color:rgba(220,235,226,.9)!important;margin-bottom:10px!important}
+#equipCvs{height:150px!important}
+#opCvs{height:460px!important}
+#btnComplete{font-size:1rem!important;padding:10px 22px!important;font-weight:800}
+#pumpBtns{width:214px!important}
+#pumpMsg{font-size:.92rem!important;line-height:1.5!important;color:rgba(220,235,226,.88)}
+.pump-btn{font-size:1rem!important;line-height:1.45;font-weight:800;padding:12px 16px!important}
+.pump-btn small{font-size:.84rem;color:rgba(230,240,236,.84)}
+@keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+#resultArea,#chartsArea,#exportArea{display:none}#resultArea.show,#chartsArea.show,#exportArea.show{display:block}
+@media(max-width:800px){.group-card{flex:0 0 300px}header h1{font-size:1.4rem}.chart-box{height:300px}.charts-row{flex-direction:column}.ai-chart-box{height:300px}#equipCvs{height:144px!important}#opCvs{height:430px!important}#pumpBtns{width:188px!important}.pump-btn{font-size:.92rem!important;padding:10px 12px!important}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<header>
+    <h1>探究环境因素对光合作用强度的影响</h1>
+</header>
+<!-- 材料选择（最上方） -->
+<div class="top-bar" style="flex-direction:column;">
+    <div class="top-card materials" style="width:100%;">
+        <div class="section-label">选择实验材料</div>
+        <div class="mat-row" id="matRow">
+            <button class="mat-btn active" data-mat="spinach" onclick="pickMat(this)"><span class="ico">🥬</span>菠菜</button>
+            <button class="mat-btn" data-mat="bokchoy" onclick="pickMat(this)"><span class="ico">🥬</span>青菜</button>
+            <button class="mat-btn" data-mat="hydrilla" onclick="pickMat(this)"><span class="ico">🌿</span>黑藻</button>
+            <button class="mat-btn" data-mat="pothos" onclick="pickMat(this)"><span class="ico">🍃</span>绿箩</button>
+        </div>
+        <div class="section-label" style="margin-top:10px">添加新材料（AI 查询参数）</div>
+        <div class="mat-row" style="align-items:center;">
+            <input type="text" id="newMatInput" placeholder="输入植物名称，如：吊兰" style="background:rgba(255,255,255,.06);border:1px solid var(--brd);border-radius:10px;padding:8px 14px;color:var(--txt);font-family:inherit;font-size:.85rem;width:200px;outline:none;" onkeydown="if(event.key==='Enter')addNewMaterial()">
+            <button class="mat-btn" id="btnAddMat" onclick="addNewMaterial()" style="gap:4px;"><span>🔍</span>查询并添加</button>
+            <span id="matLoading" style="display:none;color:var(--acc);font-size:.8rem;margin-left:8px;">⏳ 查询中…</span>
+        </div>
+    </div>
+    <!-- 实验类型 -->
+    <div class="top-card materials" style="width:100%;">
+        <div class="section-label">实验类型</div>
+        <div class="mat-row" id="expTypeRow">
+            <button class="mat-btn active" data-etype="qualitative" onclick="pickExpType(this)"><span class="ico">🔍</span>定性实验</button>
+            <button class="mat-btn" data-etype="quantitative" onclick="pickExpType(this)"><span class="ico">📏</span>定量实验</button>
+        </div>
+    </div>
+    <!-- 定性模式：探究变量选择 -->
+    <div class="top-card materials" style="width:100%;" id="varCard">
+        <div class="section-label">选择探究变量（自变量）</div>
+        <div class="mat-row" id="varRow">
+            <button class="mat-btn active" data-var="lux" onclick="pickVar(this)">光照强度</button>
+            <button class="mat-btn" data-var="co2" onclick="pickVar(this)">CO₂浓度</button>
+            <button class="mat-btn" data-var="temp" onclick="pickVar(this)">温度</button>
+            <button class="mat-btn" data-var="water" onclick="pickVar(this)">水</button>
+            <button class="mat-btn" data-var="mineral" onclick="pickVar(this)">无机盐</button>
+            <button class="mat-btn" data-var="lc" onclick="pickVar(this)">光质</button>
+        </div>
+    </div>
+    <!-- 定量模式：测量指标 + 实验条件 -->
+    <div class="top-card materials" style="width:100%;display:none;" id="quantCard">
+        <div class="section-label">选择测量指标</div>
+        <div class="mat-row" id="measureRow">
+            <button class="mat-btn active" data-measure="resp" onclick="pickMeasure(this)">呼吸速率</button>
+            <button class="mat-btn" data-measure="net" onclick="pickMeasure(this)">净光合速率</button>
+        </div>
+        <div class="section-label" style="margin-top:10px">实验条件</div>
+        <div class="mat-row" id="condRow">
+            <button class="mat-btn active" data-cond="dark" onclick="pickCond(this)"><span class="ico">🌑</span>黑暗</button>
+            <button class="mat-btn" data-cond="light" onclick="pickCond(this)"><span class="ico">☀️</span>光照</button>
+        </div>
+    </div>
+	    <!-- 实验器具栏 -->
+	    <div class="top-card materials" id="equipBar" style="width:100%;">
+	        <div class="section-label" style="margin-bottom:6px;">🧰 实验器具 · <span id="equipVarLabel" style="color:var(--acc);">光照强度</span> · <span id="equipCount" style="color:var(--dim);">6件</span></div>
+	        <div style="position:relative;border-radius:10px;overflow:hidden;background:#0e1a10;">
+	            <canvas id="equipCvs" style="display:block;width:100%;height:150px;cursor:default;"></canvas>
+	        </div>
+	        <div id="equipHint" style="font-size:.78rem;color:var(--dim);margin-top:6px;">请点击器具开始实验操作</div>
+	    </div>
+    <!-- 操作台 -->
+    <div class="top-card materials" id="opBenchCard" style="width:100%;padding:12px 16px;">
+        <div class="section-label" style="margin-bottom:4px;">🔬 操作台</div>
+        <div id="opStepLabel" style="font-size:.75rem;color:var(--dim);margin-bottom:6px;">选择实验材料后开始</div>
+        <div style="position:relative;border-radius:12px;overflow:hidden;background:#0d1a0d;cursor:default;" id="opWrap">
+            <canvas id="opCvs" style="display:block;width:100%;height:460px;"></canvas>
+            <button class="btn btn-add" id="btnComplete" onclick="finishExperiment()" style="display:none;position:absolute;top:10px;right:14px;padding:8px 18px;font-size:.82rem;z-index:10;">✅ 完成实验</button>
+            <!-- 活塞操作按钮（Step 6 显示） -->
+            <div id="pumpBtns" style="display:none;position:absolute;right:16px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;gap:10px;z-index:10;width:170px;">
+                <button class="pump-btn" id="btnPushDown" onclick="pumpDown()" style="width:100%;">⬇ 活塞向下<br><small>排出滞留空气</small></button>
+                <button class="pump-btn" id="btnPullUp" onclick="pumpUp()" style="width:100%;">⬆ 活塞向上<br><small>堵住气孔抽气</small></button>
+                <div id="pumpMsg" style="font-size:.72rem;text-align:center;min-height:36px;line-height:1.4;"></div>
+            </div>
+            </div>
+        </div>
+    <!-- 操作按钮 -->
+    <div class="top-card actions" style="display:flex;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-add" onclick="addGroup()">+ 添加实验组</button>
+        <button class="btn btn-start" id="btnStart" onclick="toggleRun()">▶ 开始实验</button>
+        <span id="timerDisp" style="color:var(--dim);font-size:.85rem;"></span>
+        <button class="btn btn-clear" onclick="clearAll()">清空所有组</button>
+    </div>
+</div>
+<div class="groups-wrap"><div class="groups-scroll" id="groupsBox">
+    <div class="no-groups" id="noHint"><div class="big-icon">🧪</div><div>点击「添加实验组」创建第一组实验<br>可添加多组、设置不同条件进行对照</div></div>
+</div></div>
+
+<div class="result-area" id="resultArea">
+    <div class="rcard">
+        <h3>实验现象记录表</h3>
+        <div class="rtable-wrap">
+        <table class="rtable"><thead><tr>
+            <th>实验组</th><th>材料</th><th>光照强度</th><th>温度</th><th>CO₂浓度</th><th>水分</th><th>无机盐</th><th>光质</th><th>净光合速率<br><small>μmol O₂/m²/s</small></th><th>呼吸速率<br><small>μmol O₂/m²/s</small></th><th>总光合速率<br><small>μmol O₂/m²/s</small></th>
+        </tr></thead><tbody id="resultBody"></tbody></table>
+        </div>
+        <div class="conclusion-box" id="conclusionBox">请添加至少两组不同条件的实验组，开始实验后将自动生成对照结论。</div>
+    </div>
+</div>
+
+<div class="charts-area" id="chartsArea">
+    <div class="rcard">
+        <div class="charts-header">
+            <h3>数据图表对比</h3>
+            <div class="chart-tabs">
+                <button class="chart-tab active" data-ct="cvLux" onclick="swTab('cvLux',this)">光照强度</button>
+                <button class="chart-tab" data-ct="cvCo2" onclick="swTab('cvCo2',this)">二氧化碳浓度</button>
+                <button class="chart-tab" data-ct="cvTmp" onclick="swTab('cvTmp',this)">温度</button>
+                <button class="chart-tab" data-ct="cvWater" onclick="swTab('cvWater',this)">水分</button>
+                <button class="chart-tab" data-ct="cvMineral" onclick="swTab('cvMineral',this)">无机盐</button>
+                <button class="chart-tab" data-ct="cvLc" onclick="swTab('cvLc',this)">光质</button>
+            </div>
+        </div>
+        <div class="charts-row">
+            <div id="mainChart" class="chart-box"></div>
+            <div class="ai-chart-wrap" id="aiChartWrap">
+                <div class="ai-chart-box" id="aiChartBox">
+                    <div class="ai-placeholder" id="aiPlaceholder">
+                        <div id="aiPrompt" class="ai-prompt-content">
+                            <div class="ai-icon">🧬</div>
+                            <div class="ai-text">AI 理论模型检验<br><small style="color:rgba(255,255,255,.3)">基于光合作用数学模型<br>自动生成理论曲线与关键节点</small></div>
+                            <button class="ai-btn" id="aiBtn" onclick="runAIModel()">AI 检验模型</button>
+                        </div>
+                        <div id="aiLoading" class="ai-loading-content" style="display:none">
+                            <div class="ai-loading"></div>
+                            <div class="ai-text" id="aiLoadingText">正在调用 AI 大模型…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ai-explain" id="aiExplain"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="export-area" id="exportArea">
+    <div class="rcard">
+        <h3>导出实验结果</h3>
+        <div class="export-grid">
+            <div class="export-item" onclick="expImg()"><div class="ei">📊</div><div class="et">导出图表图片</div><div class="ed">将当前 ECharts 图表保存为 PNG 高清图片</div></div>
+            <div class="export-item" onclick="expCSV()"><div class="ei">📋</div><div class="et">导出 CSV 数据</div><div class="ed">导出实验条件与 O₂ 数据，可用 Excel 打开</div></div>
+            <div class="export-item" onclick="expReport()"><div class="ei">📄</div><div class="et">导出完整报告</div><div class="ed">生成包含表格、图表、结论的 HTML 实验报告</div></div>
+        </div>
+    </div>
+</div>
+
+<button class="fab" onclick="document.getElementById('ov').classList.add('show')" title="实验原理">?</button>
+<button class="chat-fab" onclick="toggleChat()" title="AI 问答助手">💬</button>
+<div class="chat-panel" id="chatPanel">
+    <div class="chat-head"><span class="ch-title">🤖 AI 实验助手</span><button class="ch-close" onclick="toggleChat()">✕</button></div>
+    <div class="chat-messages" id="chatMessages"><div class="chat-msg system">你好！我是光合作用实验 AI 助手，可以为你解答实验相关问题。</div></div>
+    <div class="chat-input-area"><textarea id="chatInput" rows="1" placeholder="输入问题，如：光补偿点是什么？" onkeydown="chatKeyDown(event)"></textarea><button class="chat-send" id="chatSendBtn" onclick="sendChatMessage()">➤</button></div>
+</div>
+<div class="overlay" id="ov" onclick="if(event.target===this)this.classList.remove('show')">
+    <div class="modal">
+        <h2>实验原理</h2>
+        <div class="formula">光合：6CO₂ + 12H₂O —<em>光能</em>→ C₆H₁₂O₆ + 6O₂ + 6H₂O<br>呼吸：C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + 能量</div>
+        <p><strong>实验方法：</strong>叶圆片上浮法 — 用打孔器取叶圆片，注射器抽气排出细胞间隙气体使其沉入 NaHCO₃ 溶液，光合产生 O₂ 后叶圆片上浮，以上浮速度和 O₂ 释放量衡量光合强度。</p>
+        <p><strong>实验材料：</strong>菠菜、青菜、黑藻、绿箩等，支持通过 AI 查询添加新材料。</p>
+        <p><strong>自变量：</strong>光照强度、温度、CO₂浓度、水分供给、无机盐浓度、光质。</p>
+        <p><strong>因变量：</strong>O₂ 释放速率（叶圆片上浮快慢）。</p>
+        <p>净光合 = 总(实际)光合 − 呼吸。实验测得的 O₂ 释放量为净光合结果。</p>
+        <p><strong>对照原则：</strong>每次实验仅改变一个自变量，其余条件保持一致。</p>
+        <button class="modal-close" onclick="document.getElementById('ov').classList.remove('show')">关闭</button>
+    </div>
+</div>
+
+<script>
+/* 操作台 Canvas 文本增强：只放大操作台/器具栏画布字体，不影响图表。 */
+(function(){
+    var proto=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;
+    var desc=proto&&Object.getOwnPropertyDescriptor(proto,'font');
+    if(!desc||!desc.set||proto.__opFontBoosted)return;
+    Object.defineProperty(proto,'__opFontBoosted',{value:true});
+    Object.defineProperty(proto,'font',{
+        get:function(){return desc.get.call(this)},
+        set:function(v){
+            var id=this.canvas&&this.canvas.id;
+            if((id==='opCvs'||id==='equipCvs')&&typeof v==='string'){
+                var scale=id==='opCvs'?1.32:1.32;
+                v=v.replace(/(\d+(?:\.\d+)?)px/,function(_,n){
+                    var size=parseFloat(n)*scale;
+                    if(id==='opCvs')size=Math.max(size,10);
+                    if(id==='equipCvs')size=Math.max(size,10);
+                    return Math.round(size)+'px';
+                });
+            }
+            desc.set.call(this,v);
+        }
+    });
+})();
+/* ========== DATA ========== */
+const MATS={
+    spinach:{name:'菠菜',rate:1,resp:1,color:'#3a9e5c',disc:true},          // Pn≈15 μmol/m²/s, Rd≈2.0
+    bokchoy:{name:'青菜',rate:.85,resp:.9,color:'#5aad4e',disc:true},       // Pn≈12.8, Rd≈1.8
+    hydrilla:{name:'黑藻',rate:1.1,resp:.8,color:'#3a8c3f',disc:true},      // 沉水植物，光合效率高
+    pothos:{name:'绿箩',rate:.55,resp:.5,color:'#4a9e3f',disc:true},        // 耐阴观叶植物，光合速率较低
+    boxwood:{name:'小叶黄杨',rate:.35,resp:.5,color:'#2d7a3e',disc:true}    // Pn≈5.3, 常绿革质叶低光合低呼吸, Rd≈1.0
+};
+const CEFF={white:1,red:.92,orange:.5,yellow:.3,green:.08,blue:.82,purple:.7};
+const CHEX={white:'#ffffff',red:'#ff4444',orange:'#ff8c00',yellow:'#ffd700',green:'#00cc44',blue:'#4488ff',purple:'#9944ff'};
+const CNAME={white:'白光',red:'红光',orange:'橙光',yellow:'黄光',green:'绿光',blue:'蓝光',purple:'紫光'};
+const GCOL=['#52b788','#3498db','#e67e22','#e74c3c','#9b59b6','#1abc9c'];
+const CO2_DEFAULT=100; // 内部单位：100 = 1.00%
+const CO2_MAX=300;     // 实验组可调到 3.00%，匹配 1%/2%/3% 对照
+
+let curMat='spinach',running=false,groups=[],gid=0,gTime=0,curChart='cvLux',myChart;
+var ctrlVar='lux'; // 当前探究变量: lux/co2/temp/mat
+var expType='qualitative'; // 实验类型: qualitative 定性 / quantitative 定量
+var measureType='resp'; // 测量指标: resp 呼吸速率 / net 净光合速率
+var condType='dark'; // 实验条件: dark 黑暗 / light 光照
+var API_KEY='sk-9fb8644ff20b4e7aba32a639db0615c5'; // DeepSeek API Key
+var VAR_CHART={lux:'cvLux',co2:'cvCo2',temp:'cvTmp',water:'cvWater',mineral:'cvMineral',lc:'cvLc'};
+function pickExpType(b){
+    if(groups.length){toast('请先清空实验组再切换实验类型');return}
+    document.querySelectorAll('#expTypeRow .mat-btn').forEach(function(x){x.classList.remove('active')});
+    b.classList.add('active');expType=b.dataset.etype;
+    var varCard=document.getElementById('varCard');
+    var quantCard=document.getElementById('quantCard');
+    if(expType==='qualitative'){
+        varCard.style.display='';
+        quantCard.style.display='none';
+    }else{
+        varCard.style.display='none';
+        quantCard.style.display='';
+    }
+    initEquipBar();updTable();toggleQuantSections();
+}
+function toggleQuantSections(){
+    var show=expType==='quantitative';
+    ['resultArea','chartsArea','exportArea'].forEach(function(id){
+        var el=document.getElementById(id);if(el)el.classList.toggle('show',show);
+    });
+    if(show&&myChart){setTimeout(function(){myChart.resize();if(aiChart)aiChart.resize();renderChart()},100)}
+}
+function pickMeasure(b){
+    if(groups.length){toast('请先清空实验组再切换测量指标');return}
+    document.querySelectorAll('#measureRow .mat-btn').forEach(function(x){x.classList.remove('active')});
+    b.classList.add('active');measureType=b.dataset.measure;
+}
+function pickCond(b){
+    if(groups.length){toast('请先清空实验组再切换实验条件');return}
+    document.querySelectorAll('#condRow .mat-btn').forEach(function(x){x.classList.remove('active')});
+    b.classList.add('active');condType=b.dataset.cond;
+    initEquipBar();
+}
+function updChartTabs(){
+    var map={cvLux:'lux',cvCo2:'co2',cvTmp:'temp',cvWater:'water',cvMineral:'mineral',cvLc:'lc'};
+    // 定量模式：检测哪些变量实际有变化
+    var variedFields=null;
+    if(expType==='quantitative'&&groups.length>=2){
+        variedFields={};
+        ['lux','co2','temp','water','mineral','lc'].forEach(function(f){
+            var v0=groups[0][f];
+            variedFields[f]=groups.some(function(g){return g[f]!==v0});
+        });
+    }
+    document.querySelectorAll('.chart-tab').forEach(function(b){
+        var tabVar=map[b.dataset.ct];
+        if(expType==='quantitative'){
+            // 定量模式：只显示有变化的变量 tab；如果都没变化（<2组）则全显示
+            if(variedFields){
+                b.style.display=variedFields[tabVar]?'':'none';
+            }else{
+                b.style.display='';
+            }
+            if(b.dataset.ct===curChart){b.classList.add('active')}else{b.classList.remove('active')}
+        }else{
+            b.style.display=(tabVar===ctrlVar)?'':'none';
+            if(tabVar===ctrlVar){b.classList.add('active')}else{b.classList.remove('active')}
+        }
+    });
+}
+function pickVar(b){
+    console.log('[pickVar] called, groups='+groups.length+', var='+b.dataset.var);
+    if(groups.length){toast('请先清空实验组再切换探究变量');return}
+    document.querySelectorAll('#varRow .mat-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');ctrlVar=b.dataset.var;
+    curChart=VAR_CHART[ctrlVar];
+    updChartTabs();renderChart();
+    console.log('[pickVar] calling initEquipBar, ctrlVar='+ctrlVar);
+    initEquipBar();
+}
+/* ========== INTERACTIVE OP BENCH ========== */
+var op={step:0,activeTool:null,leafCX:0,leafCY:0,leafW:90,leafH:130,discs:[],syringeX:0,syringeY:0,syringeW:32,syringeH:120,beakerX:0,beakerY:0,hasWater:true,dragTarget:null,dragOX:0,dragOY:0,pushedDown:false,pulledUp:false,pumpCycles:0,airExpelled:0,_distributed:0,_beakerDiscs:[0,0,0],_selectedDisc:false,lamps:[],rulers:[],_lampDists:[30,30,30],_beakerRects:null,_dragLampIdx:0,_waterBaths:null,mouseX:0,mouseY:0,_waterAnim:0,_dragMX:0,_dragMY:0,_dipPhase:0,_dipStart:0,_dipY:0};
+
+// 器具栏定义 — interactive(可点击操作) + passive(仅展示)
+var EQUIP_BTNS={
+    quantitative:{
+        _default:[
+            {id:'bottle',ico:'🍾',label:'广口瓶',passive:true},
+            {id:'beaker_q',ico:'🧪',label:'烧杯',interactive:true,step:'beakerOnBench'},
+            {id:'naoh',ico:'🧴',label:'NaOH溶液',interactive:true,step:'solutionInBeaker',solution:'naoh'},
+            {id:'nahco3_q',ico:'🧴',label:'NaHCO₃溶液',interactive:true,step:'solutionInBeaker',solution:'nahco3'},
+            {id:'glasstube',ico:'🌡️',label:'刻度玻璃管',interactive:true,step:'tubeConnected'}
+        ]
+    },
+    qualitative:{
+        lux:[
+            {id:'punch',ico:'🔩',label:'打孔器',interactive:true,step:0,nextStep:1},
+            {id:'syringe',ico:'💉',label:'注射器',interactive:true,step:2,nextStep:3},
+            {id:'beaker',ico:'🧪',label:'烧杯（清水）',interactive:true,step:4,nextStep:5},
+            {id:'lamp',ico:'💡',label:'5W LED台灯',interactive:true,step:7,nextStep:8},
+            {id:'ruler',ico:'📏',label:'米尺',interactive:true,step:8,nextStep:9},
+            {id:'nahco3',ico:'🧴',label:'三组 NaHCO₃ 溶液（1%）',passive:true}
+        ],
+        co2:[
+            {id:'punch',ico:'🔩',label:'打孔器',interactive:true,step:0,nextStep:1},
+            {id:'syringe',ico:'💉',label:'注射器',interactive:true,step:2,nextStep:3},
+            {id:'beaker',ico:'🧪',label:'烧杯（清水）',interactive:true,step:4,nextStep:5},
+            {id:'lamp',ico:'💡',label:'5W LED台灯（等距放置）',interactive:true,step:7,nextStep:8},
+            {id:'nahco3',ico:'🧴',label:'三组不同浓度 NaHCO₃（1%/2%/3%）',passive:true}
+        ],
+        temp:[
+            {id:'punch',ico:'🔩',label:'打孔器',interactive:true,step:0,nextStep:1},
+            {id:'syringe',ico:'💉',label:'注射器',interactive:true,step:2,nextStep:3},
+            {id:'beaker',ico:'🧪',label:'烧杯（清水）',interactive:true,step:4,nextStep:5},
+            {id:'waterbath',ico:'🌡️',label:'三组水浴（10/25/40°C）',interactive:true,step:7,nextStep:8},
+            {id:'lamp',ico:'💡',label:'5W LED台灯（等距）',interactive:true,step:8,nextStep:9},
+            {id:'nahco3',ico:'🧴',label:'三组 NaHCO₃ 溶液（1%）',passive:true}
+        ],
+        water:[
+            {id:'punch',ico:'🔩',label:'打孔器',interactive:true,step:0,nextStep:1},
+            {id:'syringe',ico:'💉',label:'注射器',interactive:true,step:2,nextStep:3},
+            {id:'beaker',ico:'🧪',label:'烧杯（清水）',interactive:true,step:4,nextStep:5},
+            {id:'lamp',ico:'💡',label:'5W LED台灯',passive:true},
+            {id:'nahco3',ico:'🧴',label:'三组 NaHCO₃ 溶液（1%）',passive:true},
+            {id:'waterdrop',ico:'💧',label:'不同水量（30/70/100%）',passive:true}
+        ],
+        mineral:[
+            {id:'punch',ico:'🔩',label:'打孔器',interactive:true,step:0,nextStep:1},
+            {id:'syringe',ico:'💉',label:'注射器',interactive:true,step:2,nextStep:3},
+            {id:'beaker',ico:'🧪',label:'烧杯（清水）',interactive:true,step:4,nextStep:5},
+            {id:'lamp',ico:'💡',label:'5W LED台灯',passive:true},
+            {id:'nahco3',ico:'🧴',label:'三组 NaHCO₃ 溶液（1%）',passive:true},
+            {id:'salt',ico:'🧂',label:'不同无机盐（20/50/80%）',passive:true}
+        ],
+        lc:[
+            {id:'punch',ico:'🔩',label:'打孔器',interactive:true,step:0,nextStep:1},
+            {id:'syringe',ico:'💉',label:'注射器',interactive:true,step:2,nextStep:3},
+            {id:'beaker',ico:'🧪',label:'烧杯（清水）',interactive:true,step:4,nextStep:5},
+            {id:'lamp',ico:'💡',label:'5W LED台灯',passive:true},
+            {id:'nahco3',ico:'🧴',label:'三组 NaHCO₃ 溶液（1%）',passive:true},
+            {id:'filter',ico:'🌈',label:'滤光片（红/蓝/绿）',passive:true}
+        ]
+    }
+};
+// 器具栏 Canvas 绘制状态
+var _equipList=[],_equipRects=[];
+
+// 仅刷新器具栏视觉，不重置操作状态
+function refreshEquipBar(){drawEquipCvs();updateEquipHint()}
+// 初始化器具栏（含操作状态重置）
+function initEquipBar(){
+    try{
+        // 定量模式：显示定量实验器具
+        if(expType==='quantitative'){
+            document.getElementById('equipBar').style.display='';
+            document.getElementById('opBenchCard').style.display='';
+            var qbtns=(EQUIP_BTNS.quantitative||{})._default||[];
+            _equipList=qbtns;
+            var vl2=document.getElementById('equipVarLabel');if(vl2)vl2.textContent='定量实验';
+            var vc2=document.getElementById('equipCount');if(vc2)vc2.textContent=qbtns.length+'件';
+            drawEquipCvs();
+            resetQuantOp();
+            return;
+        }
+        var hide=ctrlVar==='water'||ctrlVar==='mineral'||ctrlVar==='lc';
+        document.getElementById('equipBar').style.display=hide?'none':'';
+        document.getElementById('opBenchCard').style.display=hide?'none':'';
+        document.getElementById('varCard').style.display=hide?'none':'';
+        var cvs=document.getElementById('equipCvs');
+        if(!cvs||hide)return;
+        var btns=(EQUIP_BTNS[expType]||{})[ctrlVar];
+        if(!btns||!btns.length)btns=(EQUIP_BTNS.qualitative||{}).lux||[];
+        _equipList=btns;
+        var vn={lux:'光照强度',co2:'CO₂浓度',temp:'温度',water:'水分供给',mineral:'无机盐浓度',lc:'光质'};
+        document.getElementById('equipBar').style.display='';
+        document.getElementById('opBenchCard').style.display='';
+        document.getElementById('varCard').style.display='';
+        var vl=document.getElementById('equipVarLabel');if(vl)vl.textContent=vn[ctrlVar]||ctrlVar;
+        var vc=document.getElementById('equipCount');if(vc)vc.textContent=btns.length+'件';
+        drawEquipCvs();
+        resetOp();
+    }catch(e){console.error('[initEquipBar] ERROR:',e.message)}
+}
+
+function drawEquipCvs(){
+    var cvs=document.getElementById('equipCvs');
+    if(!cvs)return;
+    var rect=cvs.parentElement.getBoundingClientRect();
+    var W=rect.width,H=rect.height||150,dpr=devicePixelRatio||1;
+    cvs.width=W*dpr;cvs.height=H*dpr;
+    var ctx=cvs.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    // 背景
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#0e1a10');bg.addColorStop(1,'#111d13');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(82,183,136,.1)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,H-1);ctx.lineTo(W,H-1);ctx.stroke();
+
+    var n=_equipList.length,gap=Math.min(145,W/(n+1));
+    var totalW=n*gap,startX=(W-totalW)/2+gap*.35;
+    _equipRects=[];
+
+    _equipList.forEach(function(e,i){
+        var cx=startX+i*gap,cy=H*.42;
+        var done=op.step>=2&&e.id==='punch'||op.step>=4&&e.id==='syringe'||op.step>=6&&e.id==='beaker'||op.step>=8&&e.id==='waterbath'||(op.step>=8&&e.id==='lamp'&&ctrlVar!=='temp')||(op.step>=9&&e.id==='lamp'&&ctrlVar==='temp')||op.step>=9&&e.id==='ruler';
+        if(expType==='quantitative'){
+            var f2=_qop.flags;
+            done=(e.id==='beaker_q'&&(f2.beakerOnBench||f2.beakerInBottle))||((e.id==='naoh'||e.id==='nahco3_q')&&(f2.solutionInBeaker||f2.beakerInBottle))||(e.id==='glasstube'&&f2.tubeConnected)||(e.id==='stopper'&&f2.stopperSealed);
+        }
+        var active=e.interactive&&!done&&(expType==='quantitative'?true:op.step===e.step);
+        drawEquipItem(ctx,cx,cy,e,active,done);
+        _equipRects.push({x:cx-50,y:cy-50,w:100,h:100,id:e.id,interactive:e.interactive});
+    });
+}
+
+function drawEquipLabel(ctx,text,cx,y,maxW){
+    var words=String(text||'').replace(/[（(]/g,'\n$&').split('\n');
+    var lines=[];
+    words.forEach(function(part){
+        part=part.trim();
+        if(!part)return;
+        var cur='';
+        for(var i=0;i<part.length;i++){
+            var test=cur+part[i];
+            if(cur&&ctx.measureText(test).width>maxW){
+                lines.push(cur);cur=part[i];
+            }else cur=test;
+        }
+        if(cur)lines.push(cur);
+    });
+    if(lines.length>2)lines=[lines[0],lines.slice(1).join('').replace(/^(.{8}).+$/,'$1…')];
+    lines.forEach(function(line,i){ctx.fillText(line,cx,y+i*14)});
+}
+
+function drawCenteredLines(ctx,lines,x,y,lineH){
+    lines.forEach(function(line,i){ctx.fillText(line,x,y+i*lineH)});
+}
+
+function drawEquipItem(ctx,cx,cy,e,active,done){
+    var alpha=done?'.55':active?'1':e.interactive?'1':'.8';
+    ctx.globalAlpha=parseFloat(alpha);
+
+    // 背景圆
+    ctx.fillStyle=active?'rgba(82,183,136,.18)':done?'rgba(82,183,136,.08)':'rgba(255,255,255,.06)';
+    ctx.beginPath();ctx.arc(cx,cy-5,32,0,Math.PI*2);ctx.fill();
+    if(active){
+        ctx.strokeStyle='rgba(82,183,136,.6)';ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.arc(cx,cy-5,34,0,Math.PI*2);ctx.stroke();
+    }
+    if(done){
+        ctx.fillStyle='rgba(82,183,136,.2)';ctx.font='14px sans-serif';ctx.textAlign='center';
+        ctx.fillText('✅',cx,cy-28);
+    }
+
+    // 绘制器具图形
+    var fn=_equipDrawFn[e.id];
+    if(fn){fn(ctx,cx,cy-5,e)}else{ctx.font='28px sans-serif';ctx.textAlign='center';ctx.fillText(e.ico||'🔧',cx,cy)}
+
+    ctx.globalAlpha=1;
+    // 标签
+    ctx.fillStyle=done?'rgba(130,180,140,.5)':active?'rgba(200,230,210,.9)':'rgba(180,200,190,.6)';
+    ctx.font='8px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    drawEquipLabel(ctx,e.label,cx,cy+46,Math.min(112,Math.max(78,window.innerWidth*.09)));
+}
+
+// 器具图形绘制函数（小型）
+var _equipDrawFn={
+    punch:function(ctx,x,y){ctx.fillStyle='#8899aa';ctx.fillRect(x-4,y-18,8,22);ctx.fillStyle='#b8a060';rRect2Path(ctx,x-16,y-22,32,7,3);ctx.fill();ctx.fillStyle='#667788';rRect2(ctx,x-2,y-2,4,16,2);ctx.fillStyle='#aabbcc';ctx.beginPath();ctx.arc(x,y+16,6,0,Math.PI*2);ctx.fill()},
+    syringe:function(ctx,x,y){ctx.fillStyle='rgba(210,225,238,.8)';rRect2(ctx,x-5,y-20,10,38,3);ctx.strokeStyle='rgba(150,170,190,.6)';ctx.lineWidth=.8;ctx.stroke();ctx.fillStyle='#8899aa';ctx.fillRect(x-2,y-30,4,14);ctx.fillStyle='#667788';ctx.fillRect(x-3,y-32,6,4);ctx.strokeStyle='#aabbcc';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y+18);ctx.lineTo(x,y+28);ctx.stroke()},
+    beaker:function(ctx,x,y){var bw=20,bh=28;ctx.strokeStyle='rgba(170,200,225,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-bw,y-bh);ctx.lineTo(x-bw+2,y+bh);ctx.lineTo(x+bw-2,y+bh);ctx.lineTo(x+bw,y-bh);ctx.stroke();ctx.fillStyle='rgba(150,200,230,.2)';ctx.fillRect(x-bw+3,y+bh-18,bw*2-6,16);ctx.strokeStyle='rgba(180,210,235,.5)';ctx.beginPath();ctx.ellipse(x,y-bh,16,2.5,0,0,Math.PI*2);ctx.stroke()},
+    lamp:function(ctx,x,y){ctx.fillStyle='#556677';ctx.fillRect(x-2,y-8,4,30);ctx.fillStyle='#445566';rRect2(ctx,x-10,y+20,20,4,2);ctx.fillStyle='#778899';ctx.beginPath();ctx.moveTo(x-12,y-8);ctx.lineTo(x+12,y-8);ctx.lineTo(x+8,y-20);ctx.lineTo(x-8,y-20);ctx.fill();ctx.fillStyle='#ffeedd';rRect2(ctx,x-6,y-24,12,5,2);ctx.fillStyle='rgba(255,240,200,.12)';ctx.beginPath();ctx.moveTo(x-6,y-18);ctx.lineTo(x-16,y+8);ctx.lineTo(x+16,y+8);ctx.lineTo(x+6,y-18);ctx.fill()},
+    ruler:function(ctx,x,y){ctx.fillStyle='#f5f0e0';rRect2(ctx,x-30,y-3,60,7,2);ctx.strokeStyle='rgba(150,130,100,.4)';ctx.lineWidth=.5;ctx.stroke();for(var i=0;i<10;i++){ctx.fillStyle=i%5===0?'#993333':'#666';ctx.fillRect(x-26+i*6,y-2,1,i%5===0?5:2)}},
+    nahco3:function(ctx,x,y,e){for(var i=0;i<3;i++){var bx=x-16+i*16;ctx.fillStyle='rgba(200,220,210,.2)';ctx.fillRect(bx-6,y-16,12,22);ctx.strokeStyle='rgba(160,190,175,.4)';ctx.lineWidth=.7;ctx.strokeRect(bx-6,y-16,12,22);ctx.fillStyle=i===1?'rgba(129,199,132,.5)':'rgba(165,214,167,'+(.3+i*.1)+')';ctx.fillRect(bx-4,y-8,8,12);ctx.fillStyle='rgba(180,200,190,.25)';ctx.fillRect(bx-1,y-20,2,6)}},
+    waterbath:function(ctx,x,y){ctx.fillStyle='rgba(160,200,210,.2)';rRect2(ctx,x-24,y-10,48,24,3);ctx.strokeStyle='rgba(140,180,190,.4)';ctx.lineWidth=.8;ctx.stroke();ctx.fillStyle='rgba(130,200,220,.18)';ctx.fillRect(x-22,y-2,44,14);ctx.fillStyle='#ddd';ctx.fillRect(x-1,y-20,1.5,26);ctx.fillStyle='#ff5555';ctx.beginPath();ctx.arc(x,y+10,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1a1a2a';rRect2(ctx,x+14,y-8,13,18,2);ctx.fillStyle='#33cc66';ctx.font='5px monospace';ctx.textAlign='center';ctx.fillText('25.0',x+20,y+4)},
+    waterdrop:function(ctx,x,y){for(var i=0;i<3;i++){var sz=5+i*2.5;ctx.fillStyle='rgba(120,170,220,.3)';ctx.beginPath();ctx.moveTo(x-12+i*12,y-8);ctx.bezierCurveTo(x-12+i*12-sz,y-2,x-12+i*12-sz,y+3,x-12+i*12,y+6);ctx.bezierCurveTo(x-12+i*12+sz,y+3,x-12+i*12+sz,y-2,x-12+i*12,y-8);ctx.fill()}},
+    salt:function(ctx,x,y){for(var i=0;i<3;i++){ctx.fillStyle='rgba(200,210,205,.15)';ctx.fillRect(x-12+i*12-6,y-10,12,16);ctx.strokeStyle='rgba(160,180,170,.4)';ctx.lineWidth=.6;ctx.strokeRect(x-12+i*12-6,y-10,12,16);ctx.fillStyle='rgba(220,195,130,'+(.2+i*.12)+')';for(var j=0;j<3;j++){ctx.fillRect(x-12+i*12-3+j*3,y-6+j*3,2.5,2)}ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='5px sans-serif';ctx.textAlign='center';ctx.fillText((20+i*30)+'%',x-12+i*12,y+11)}},
+    filter:function(ctx,x,y){var cs=['#ff5555','#4488ff','#33dd44'];for(var i=0;i<3;i++){ctx.fillStyle='#3a4045';rRect2(ctx,x-14+i*14-8,y-12,16,18,2);ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=.5;ctx.stroke();ctx.fillStyle=cs[i];ctx.globalAlpha=.5;rRect2(ctx,x-14+i*14-5,y-9,10,12,1);ctx.globalAlpha=1;ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(x-14+i*14-3,y-8,2,5)}},
+    bottle:function(ctx,x,y){var bw=14,bh=20;ctx.fillStyle='rgba(200,215,225,.15)';ctx.beginPath();ctx.moveTo(x-bw,y-bh);ctx.lineTo(x-bw+2,y+bh);ctx.lineTo(x+bw-2,y+bh);ctx.lineTo(x+bw,y-bh);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(170,195,210,.5)';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='rgba(140,200,220,.25)';ctx.fillRect(x-bw+4,y+bh-14,bw*2-8,12);ctx.strokeStyle='rgba(180,200,215,.4)';ctx.beginPath();ctx.ellipse(x,y-bh,bw-3,3,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x-bw+4,y-bh+3,2,10)},
+    glasstube:function(ctx,x,y){ctx.strokeStyle='rgba(180,210,230,.5)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-22,y-2);ctx.lineTo(x+22,y-2);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-22,y-4);ctx.lineTo(x+22,y-4);ctx.stroke();for(var i=0;i<5;i++){ctx.fillStyle='rgba(180,200,215,.4)';ctx.fillRect(x-20+i*10,y+1,1,3)};ctx.fillStyle='#ff3333';ctx.beginPath();ctx.arc(x+5,y-2,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,100,100,.5)';ctx.lineWidth=.5;ctx.stroke()},
+    naoh:function(ctx,x,y){ctx.fillStyle='rgba(190,210,200,.15)';ctx.fillRect(x-10,y-14,20,24);ctx.strokeStyle='rgba(160,190,175,.4)';ctx.lineWidth=.7;ctx.strokeRect(x-10,y-14,20,24);ctx.fillStyle='rgba(180,210,195,.35)';ctx.fillRect(x-7,y-4,14,12);ctx.fillStyle='rgba(200,220,210,.2)';ctx.fillRect(x-2,y-17,3,5);ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='5px sans-serif';ctx.textAlign='center';ctx.fillText('NaOH',x,y+2)},
+    nahco3_q:function(ctx,x,y){ctx.fillStyle='rgba(190,210,200,.15)';ctx.fillRect(x-10,y-14,20,24);ctx.strokeStyle='rgba(160,190,175,.4)';ctx.lineWidth=.7;ctx.strokeRect(x-10,y-14,20,24);ctx.fillStyle='rgba(150,210,170,.35)';ctx.fillRect(x-7,y-4,14,12);ctx.fillStyle='rgba(200,220,210,.2)';ctx.fillRect(x-2,y-17,3,5);ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='4px sans-serif';ctx.textAlign='center';ctx.fillText('NaHCO3',x,y+2)},
+    beaker_q:function(ctx,x,y){var bw=16,bh=22;ctx.strokeStyle='rgba(170,200,225,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-bw,y-bh);ctx.lineTo(x-bw+2,y+bh);ctx.lineTo(x+bw-2,y+bh);ctx.lineTo(x+bw,y-bh);ctx.stroke();ctx.fillStyle='rgba(150,200,230,.2)';ctx.fillRect(x-bw+3,y+bh-16,bw*2-6,14);ctx.strokeStyle='rgba(180,210,235,.5)';ctx.beginPath();ctx.ellipse(x,y-bh,14,2.5,0,0,Math.PI*2);ctx.stroke()},
+    addPlant:function(ctx,x,y){var m=MATS[curMat]||{color:'#3a9e5c'};ctx.fillStyle='rgba(150,180,200,.2)';ctx.beginPath();ctx.arc(x,y-5,28,0,Math.PI*2);ctx.fill();for(var i=0;i<5;i++){ctx.fillStyle=rgba2(m.color,.8);ctx.beginPath();ctx.arc(x-10+i*5,y-12+i*3,5+i*.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(20,50,15,.25)';ctx.lineWidth=.4;ctx.stroke();ctx.beginPath();ctx.moveTo(x-10+i*5,y-12+i*3);ctx.lineTo(x-8+i*5,y-5);ctx.strokeStyle='rgba(40,90,30,.3)';ctx.lineWidth=.8;ctx.stroke()}ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='7px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.fillText('取样',x,y+24)},
+    addSolution:function(ctx,x,y){var c=condType==='dark'?[190,210,200]:[150,210,175];ctx.fillStyle='rgba('+c.join(',')+',.15)';ctx.fillRect(x-8,y-14,16,24);ctx.strokeStyle='rgba(160,190,175,.4)';ctx.lineWidth=.7;ctx.strokeRect(x-8,y-14,16,24);ctx.fillStyle='rgba('+c.join(',')+',.3)';ctx.fillRect(x-5,y-4,10,12);ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.moveTo(x-8,y-4);ctx.lineTo(x,y-14);ctx.lineTo(x+8,y-4);ctx.fill();ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='5px sans-serif';ctx.textAlign='center';var sn=condType==='dark'?'NaOH':'NaHCO3';ctx.fillText(sn,x,y+2)}
+};
+
+// 器具栏点击事件
+function equipCvsClick(e){
+    var cvs=document.getElementById('equipCvs');
+    if(!cvs||!_equipRects.length)return;
+    var rect=cvs.getBoundingClientRect();
+    var mx=e.clientX-rect.left,my=e.clientY-rect.top;
+    for(var i=0;i<_equipRects.length;i++){
+        var r=_equipRects[i];
+        if(mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h){
+            var b=_equipList[i];
+            if(b&&b.interactive){activateTool(b)}
+            return;
+        }
+    }
+}
+
+// 状态机 — 激活器具
+function activateTool(b){
+    // 定量模式：校验测量指标与实验条件是否匹配
+    if(expType==='quantitative'){
+        if(measureType==='resp'&&condType!=='dark'){toast('⚠️ 呼吸速率需在黑暗条件下测量，请切换实验条件为「黑暗」');return}
+        if(measureType==='net'&&condType!=='light'){toast('⚠️ 净光合速率需在光照条件下测量，请切换实验条件为「光照」');return}
+    }
+    // 定量模式：灵活步骤，不检查顺序
+    if(expType!=='quantitative'){
+        if(op.step!==b.step){toast('请按顺序操作，当前步骤应使用其他器具');return}
+    }
+    op.activeTool=b.id;
+    if(expType!=='quantitative'){op.step=b.nextStep;}
+    updateEquipHint();
+    if(b.id==='punch'){document.getElementById('opWrap').style.cursor='none'}
+    else if(b.id==='syringe'){op.syringeX=op.leafCX+op.leafW/2+140;op.syringeY=200;document.getElementById('opWrap').style.cursor='default'}
+    else if(b.id==='beaker'){op.beakerX=op.syringeX+130;op.beakerY=200;document.getElementById('opWrap').style.cursor='default'}
+    else if(b.id==='waterbath'){
+        initOpCvs();document.getElementById('opWrap').style.cursor='default';
+    }
+    else if(b.id==='lamp'){
+        initOpCvs();
+        var lampX=ctrlVar==='co2'?op.CW*.32:op.CW*.32;
+        op.lamps=[];for(var k=0;k<3;k++){op.lamps.push({x:lampX,y:op.CH*(.18+k*.32)})}
+        document.getElementById('opWrap').style.cursor='default';
+    }
+    else if(b.id==='ruler'){
+        op.rulers=[];for(var k=0;k<3;k++){op.rulers.push({x:op.CW*.40,y:op.CH*(.19+k*.32)})}
+        document.getElementById('opWrap').style.cursor='default';
+    }
+    else if(b.id==='beaker_q'){
+        if(_qop.flags.beakerInBottle){toast('烧杯已在广口瓶内');return}
+        if(_qop.flags.beakerOnBench){toast('烧杯已在操作台上');return}
+        _qop.flags.beakerOnBench=true;
+        updateEquipHint();drawEquipCvs();initQuantOpCvs();
+        toast('烧杯已放置到操作台');
+    }
+    else if(b.id==='naoh'||b.id==='nahco3_q'){
+        if(_qop.flags.beakerInBottle){toast('烧杯已在广口瓶内');return}
+        if(!_qop.flags.beakerOnBench){toast('请先将烧杯放置到操作台上');return}
+        if(_qop.flags.solutionInBeaker){toast('溶液已加入烧杯');return}
+        var expected=condType==='dark'?'naoh':'nahco3';
+        if(b.solution!==expected){
+            var sn=condType==='dark'?'NaOH（黑暗条件应选 NaOH 吸收 CO₂）':'NaHCO₃（光照条件应选 NaHCO₃ 提供 CO₂）';
+            toast('选择错误！当前为'+(condType==='dark'?'黑暗':'光照')+'条件，请选择 '+sn);
+            return;
+        }
+        _qop._solution=b.solution;
+        _qop.flags.solutionInBeaker=true;
+        updateEquipHint();drawEquipCvs();initQuantOpCvs();
+        // 强制重绘确保溶液显示
+        setTimeout(function(){initQuantOpCvs();}, 80);
+        toast('溶液已加入烧杯：'+(b.solution==='naoh'?'NaOH':'NaHCO₃'));
+    }
+    else if(b.id==='glasstube'){
+        if(!_qop.flags.plantInBottle){toast('请先将植物放入广口瓶');return}
+        if(!_qop.flags.beakerInBottle){toast('请先将烧杯（含溶液）放入广口瓶');return}
+        if(_qop.flags.tubeConnected){toast('刻度玻璃管已插入瓶塞');return}
+        _qop.flags.tubeConnected=true;
+        updateEquipHint();drawEquipCvs();initQuantOpCvs();
+        toast('刻度玻璃管已连接，实验装置就绪');
+    }
+    else if(b.id==='complete'){
+        finishExperiment();
+    }
+    drawEquipCvs();
+}
+
+function finishExperiment(){
+    if(expType==='quantitative'){
+        _qop._ready=true;_qop.dropPos=0.5;
+        toast('实验装置已就绪！请添加实验组并开始实验，观察红色液滴移动');
+        op.step=99;updateEquipHint();drawEquipCvs();
+        document.getElementById('btnComplete').style.display='none';
+        return;
+    }
+    toast('模拟实验操作已结束，请进行下一步模拟实验数值观测');
+    op.step=99;updateEquipHint();drawEquipCvs();
+    document.getElementById('btnComplete').style.display='none';
+}
+function updateEquipHint(){
+    if(expType==='quantitative'){
+        var f=_qop.flags;
+        var allDone=f.plantInBottle&&f.beakerInBottle&&f.tubeConnected&&f.stopperSealed;
+        var statusParts=[];
+        if(f.plantInBottle)statusParts.push('✅植物已放入瓶');
+        if(f.beakerOnBench)statusParts.push('✅烧杯已放置');
+        if(f.solutionInBeaker)statusParts.push('✅溶液已加入烧杯');
+        if(f.beakerInBottle)statusParts.push('✅烧杯已放入瓶');
+        if(f.tubeConnected)statusParts.push('✅玻璃管已插入瓶塞');
+        if(f.stopperSealed)statusParts.push('✅瓶塞已塞入');
+        var hintText=statusParts.length?statusParts.join(' | '):'请按任意顺序完成以下步骤…';
+        var el2=document.getElementById('equipHint');if(el2)el2.textContent=hintText;
+        var btnC2=document.getElementById('btnComplete');if(btnC2)btnC2.style.display=allDone?'inline-block':'none';
+        drawEquipCvs();
+        return;
+    }
+    var hints=['请点击「打孔器」开始打孔','请在叶片避开大叶脉处点击打孔','已打出8个叶圆片，请点击「注射器」','请将叶圆片拖入注射器','叶圆片已装入注射器，请点击「烧杯（清水）」','请将注射器拖到烧杯处吸水','请按正确顺序操作活塞：先「向下」排出空气，再「向上」抽气','点击左侧注射器选圆片，再点烧杯放入，每杯10片','请点击「台灯」放置光源','拖动台灯调整与烧杯距离，松手确认','拖动台灯调整距离，完成后点击「完成实验」'];
+    var el=document.getElementById('equipHint');if(el)el.textContent=op.step>=99?'模拟实验操作已结束，请进行下一步模拟实验数值观测':(hints[op.step]||'');
+    var showBtn=false;
+    if(ctrlVar==='lux'||ctrlVar==='temp')showBtn=op.step>=9;
+    else showBtn=op.step>=8;
+    var btnC=document.getElementById('btnComplete');if(btnC)btnC.style.display=showBtn?'inline-block':'none';
+    drawEquipCvs();
+}
+
+// 器具栏动画循环
+function equipAnimLoop(){drawEquipCvs();requestAnimationFrame(equipAnimLoop)}
+requestAnimationFrame(equipAnimLoop);
+
+// 重置操作台
+function resetOp(){
+    op={step:0,activeTool:null,leafCX:0,leafCY:0,leafW:90,leafH:130,discs:[],syringeX:0,syringeY:0,syringeW:32,syringeH:120,beakerX:0,beakerY:0,hasWater:true,dragTarget:null,dragOX:0,dragOY:0,pushedDown:false,pulledUp:false,pumpCycles:0,airExpelled:0,_distributed:0,_beakerDiscs:[0,0,0],_selectedDisc:false,lamps:[],rulers:[],_lampDists:[30,30,30],_beakerRects:null,_dragLampIdx:0,_waterBaths:null,mouseX:0,mouseY:0,_waterAnim:0,_dragMX:0,_dragMY:0,_dipPhase:0,_dipStart:0,_dipY:0};
+    var ow=document.getElementById('opWrap');if(ow)ow.style.cursor='default';
+    var pb=document.getElementById('pumpBtns');if(pb)pb.style.display='none';
+    var bd=document.getElementById('btnPushDown');if(bd)bd.disabled=false;
+    var pu=document.getElementById('btnPullUp');if(pu)pu.disabled=false;
+    var bn=document.getElementById('btnNextStep');if(bn)bn.style.display='none';
+    var pm=document.getElementById('pumpMsg');if(pm)pm.innerHTML='';
+    updateEquipHint();
+    initOpCvs();
+}
+
+// 初始化操作台 Canvas
+function initOpCvs(){
+    var cvs=document.getElementById('opCvs');if(!cvs)return;
+    var rect=cvs.parentElement.getBoundingClientRect();
+    var W=rect.width,H=rect.height||460,dpr=devicePixelRatio||1;
+    if(cvs.width!==W*dpr||cvs.height!==H*dpr){cvs.width=W*dpr;cvs.height=H*dpr}
+    var ctx=cvs.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    op.CW=W;op.CH=H;op.ctx=ctx;
+    if(!op.leafCX){op.leafCX=W*.12;op.leafCY=H*.45}
+    renderOpCvs();
+}
+
+// ===== 定量实验操作台 =====
+// 定量操作台状态
+var _qop={bottleX:0,bottleY:0,bottleW:130,bottleH:180,tubeX:0,tubeY:0,tubeLen:280,dropPos:0.5,_lastTick:0,_ready:false,_solution:'',_solutionInBottle:'',_animating:false,flags:{plantInBottle:false,beakerOnBench:false,solutionInBeaker:false,beakerInBottle:false,tubeConnected:false,stopperSealed:false}};
+
+function resetQuantOp(){
+    op={step:0,activeTool:null,leafCX:0,leafCY:0,leafW:90,leafH:130,discs:[],mouseX:0,mouseY:0};
+    _qop={bottleX:0,bottleY:0,bottleW:130,bottleH:180,tubeX:0,tubeY:0,tubeLen:280,dropPos:0.5,_lastTick:0,_ready:false,_solution:'',_solutionInBottle:'',_animating:false,flags:{plantInBottle:false,beakerOnBench:false,solutionInBeaker:false,beakerInBottle:false,tubeConnected:false,stopperSealed:false}};
+    var ow=document.getElementById('opWrap');if(ow)ow.style.cursor='default';
+    var pb=document.getElementById('pumpBtns');if(pb)pb.style.display='none';
+    var pm=document.getElementById('pumpMsg');if(pm)pm.innerHTML='';
+    updateEquipHint();
+    initQuantOpCvs();
+}
+
+function initQuantOpCvs(){
+    var cvs=document.getElementById('opCvs');if(!cvs)return;
+    var rect=cvs.parentElement.getBoundingClientRect();
+    var W=rect.width,H=rect.height||460,dpr=devicePixelRatio||1;
+    if(cvs.width!==W*dpr||cvs.height!==H*dpr){cvs.width=W*dpr;cvs.height=H*dpr}
+    var ctx=cvs.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    op.CW=W;op.CH=H;op.ctx=ctx;
+    if(!op.leafCX){op.leafCX=W*.12;op.leafCY=H*.45}
+    if(!_qop.bottleX){_qop.bottleX=W*.5;_qop.bottleY=H*.55}
+    if(!_qop.tubeX){_qop.tubeX=_qop.bottleX+_qop.bottleW+15;_qop.tubeY=_qop.bottleY-_qop.bottleH*.68}
+    renderQuantOpCvs();
+}
+
+
+// 定量模式：绘制小植物盆栽
+function drawPottedPlant(ctx, x, y){
+    var m=MATS[curMat]||{color:"#3a9e5c"};
+    var potW=26, potH=30;
+    var topY=y-potH;
+
+    // 花盆阴影
+    ctx.fillStyle="rgba(0,0,0,.22)";
+    ctx.beginPath();ctx.ellipse(x, y+2, potW*.55, 4, 0, 0, Math.PI*2);ctx.fill();
+
+    // 花盆主体（梯形，上宽下窄）
+    var pg=ctx.createLinearGradient(x-potW*.5,0,x+potW*.5,0);
+    pg.addColorStop(0,"#b8683a");pg.addColorStop(.3,"#d08050");pg.addColorStop(.7,"#c87848");pg.addColorStop(1,"#a05830");
+    ctx.fillStyle=pg;
+    ctx.beginPath();ctx.moveTo(x-potW*.38, topY);ctx.lineTo(x-potW*.52, y);ctx.lineTo(x+potW*.52, y);ctx.lineTo(x+potW*.38, topY);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.08)";ctx.fillRect(x-potW*.15, topY+4, 5, potH-8);
+
+    // 盆沿
+    var rimG=ctx.createLinearGradient(0,topY-6,0,topY+2);
+    rimG.addColorStop(0,"#d08858");rimG.addColorStop(1,"#b87040");
+    ctx.fillStyle=rimG;
+    ctx.fillRect(x-potW*.46, topY-5, potW*.92, 7);
+    ctx.strokeStyle="rgba(0,0,0,.12)";ctx.strokeRect(x-potW*.46, topY-5, potW*.92, 7);
+
+    // 土壤
+    ctx.fillStyle="#3d2d18";
+    ctx.beginPath();ctx.ellipse(x, topY-2, potW*.36, 3, 0, 0, Math.PI*2);ctx.fill();
+
+    // 主茎
+    ctx.strokeStyle="#4a7a3a";ctx.lineWidth=2.2;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(x, topY-2);
+    ctx.quadraticCurveTo(x+3, topY-55, x+8, topY-90);ctx.stroke();
+    // 侧茎1
+    ctx.strokeStyle="#3d6a30";ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(x-2, topY-12);
+    ctx.quadraticCurveTo(x-22, topY-45, x-28, topY-72);ctx.stroke();
+    // 侧茎2
+    ctx.beginPath();ctx.moveTo(x+4, topY-18);
+    ctx.quadraticCurveTo(x+30, topY-38, x+32, topY-55);ctx.stroke();
+
+    // 叶片绘制辅助
+    function drawLeaf(lx, ly, sz, angle, flip){
+        ctx.save();ctx.translate(lx, ly);ctx.rotate(angle);
+        var sc=flip?-1:1;
+        ctx.beginPath();
+        ctx.moveTo(0, -sz*.05);
+        ctx.bezierCurveTo(-sz*.5*sc, -sz*.15, -sz*.5*sc, -sz*.45, 0, -sz*.55);
+        ctx.bezierCurveTo(sz*.5*sc, -sz*.45, sz*.5*sc, -sz*.15, 0, -sz*.05);
+        var lg=ctx.createLinearGradient(0,-sz*.6,0,0);
+        lg.addColorStop(0, rgba2(m.color, 1.15));
+        lg.addColorStop(.5, rgba2(m.color, .9));
+        lg.addColorStop(1, rgba2(m.color, .55));
+        ctx.fillStyle=lg;ctx.fill();
+        ctx.strokeStyle="rgba(20,50,15,.2)";ctx.lineWidth=.7;ctx.stroke();
+        ctx.beginPath();ctx.moveTo(0, -sz*.5);ctx.lineTo(0, -sz*.02);
+        ctx.strokeStyle="rgba(30,65,20,.18)";ctx.lineWidth=.5;ctx.stroke();
+        for(var vi=0;vi<3;vi++){
+            var vy=-sz*.15-vi*sz*.11;
+            ctx.beginPath();ctx.moveTo(0, vy);ctx.quadraticCurveTo(-sz*.25*sc, vy-sz*.05, -sz*.3*sc, vy-sz*.08);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(0, vy);ctx.quadraticCurveTo(sz*.2*sc, vy-sz*.04, sz*.25*sc, vy-sz*.06);ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    // 主茎叶片（自下而上）
+    drawLeaf(x+5, topY-28, 14, -0.55, false);
+    drawLeaf(x+8, topY-48, 16, -0.35, true);
+    drawLeaf(x+12, topY-66, 13, -0.2, false);
+    drawLeaf(x+10, topY-82, 10, 0.1, true);
+    // 左侧茎叶片
+    drawLeaf(x-12, topY-34, 12, -1.1, true);
+    drawLeaf(x-22, topY-54, 14, -0.9, false);
+    drawLeaf(x-26, topY-66, 10, -0.7, true);
+    // 右侧茎叶片
+    drawLeaf(x+16, topY-36, 12, 0.5, false);
+    drawLeaf(x+28, topY-48, 11, 0.7, true);
+}
+
+
+function renderQuantOpCvs(){
+    var cvs=document.getElementById('opCvs');if(!cvs||!op.ctx)return;
+    var ctx=op.ctx,W=op.CW,H=op.CH;
+    ctx.clearRect(0,0,W,H);
+    var f=_qop.flags;
+
+    // 实验台面
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#1a261d');bg.addColorStop(.3,'#1e2c20');bg.addColorStop(.7,'#182219');bg.addColorStop(1,'#141e16');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(255,255,255,.01)';ctx.lineWidth=1;
+    for(var i=0;i<W;i+=30){ctx.beginPath();ctx.moveTo(i,0);ctx.bezierCurveTo(i+5,H*.3,i-4,H*.7,i+3,H);ctx.stroke()}
+    var fg2=ctx.createLinearGradient(0,H-12,0,H);
+    fg2.addColorStop(0,'#1e2c20');fg2.addColorStop(.6,'#263826');fg2.addColorStop(1,'#1a261d');
+    ctx.fillStyle=fg2;ctx.fillRect(0,H-12,W,12);
+    ctx.strokeStyle='rgba(82,183,136,.15)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,H-12);ctx.lineTo(W,H-12);ctx.stroke();
+
+    // ------ 左侧：植物盆栽（未入瓶时显示）------
+    if(!f.plantInBottle){
+        drawPottedPlant(ctx, op.leafCX||W*.14, op.leafCY||H*.58);
+        // 点击植物入瓶提示
+        var pulse2=.4+.12*Math.sin(Date.now()*.005);
+        ctx.strokeStyle='rgba(255,255,200,'+pulse2+')';ctx.lineWidth=2;ctx.setLineDash([3,3]);
+        var pcx2=op.leafCX||W*.14, pcy2=(op.leafCY||H*.58)-55;
+        ctx.beginPath();ctx.ellipse(pcx2+10, pcy2, 42, 38, 0, 0, Math.PI*2);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText('👆 点击植物放入广口瓶', pcx2+10, pcy2-54);
+        // 十字光标
+        if(op.mouseX){
+            ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;
+            ctx.beginPath();ctx.moveTo(op.mouseX-10,op.mouseY);ctx.lineTo(op.mouseX+10,op.mouseY);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(op.mouseX,op.mouseY-10);ctx.lineTo(op.mouseX,op.mouseY+10);ctx.stroke();
+        }
+    }
+
+    // ------ 右侧：广口瓶 ------
+    drawBottleOnBench(ctx, _qop.bottleX||W*.52, _qop.bottleY||H*.55, _qop.bottleW, _qop.bottleH, f);
+
+    // ------ 中间：烧杯（在台面上时，未入瓶）------
+    if(f.beakerOnBench&&!f.solutionInBeaker){
+        drawBeakerOnQuantBench(ctx, (_qop.bottleX||W*.52)-160, (_qop.bottleY||H*.55)-5, false);
+    }
+    if(f.beakerOnBench&&f.solutionInBeaker){
+        drawBeakerOnQuantBench(ctx, (_qop.bottleX||W*.52)-160, (_qop.bottleY||H*.55)-5, true);
+        // 点击烧杯放入瓶提示
+        var pulse3=.4+.12*Math.sin(Date.now()*.005);
+        ctx.strokeStyle='rgba(82,183,136,'+pulse3+')';ctx.lineWidth=2;ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.ellipse((_qop.bottleX||W*.52)-160, (_qop.bottleY||H*.55)-5, 38, 52, 0, 0, Math.PI*2);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle='rgba(255,255,255,.58)';ctx.font='9px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText('👆 点击烧杯放入广口瓶', (_qop.bottleX||W*.52)-160, (_qop.bottleY||H*.55)-66);
+    }
+
+    // ------ 刻度玻璃管 ------
+    if(f.tubeConnected){
+        drawGlassTubeOnBench(ctx, _qop.bottleX||W*.52, _qop.bottleY||H*.55, _qop.bottleW, _qop.bottleH, f);
+    }
+
+    // ------ 实验条件指示 ------
+    if(f.plantInBottle&&f.beakerInBottle&&f.tubeConnected&&f.stopperSealed){
+        // 条件标签放在玻璃管下方，避免遮挡刻度管和液滴。
+        var bx2=_qop.bottleX||W*.52, by2=_qop.bottleY||H*.55;
+        var rimTop2=by2-(_qop.bottleH||180)*.56;
+        var tubeEnd=bx2+(_qop.bottleW||130)+(_qop.tubeLen||280)+20;
+        var boxW=Math.min(440,Math.max(300,W*.3),W-32),boxH=82;
+        var boxX=Math.max(16,Math.min(W-boxW-16,Math.max(W*.56,tubeEnd-boxW*.5)));
+        var tubeY=rimTop2-38;
+        var boxY=Math.max(18,Math.min(H-boxH-24,tubeY+58));
+        var boxCX=boxX+boxW/2;
+        ctx.fillStyle='rgba(0,0,0,.46)';rRect2(ctx, boxX, boxY, boxW, boxH, 8);
+        ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='bold 12px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText((condType==='dark'?'🌑 黑暗条件':'☀️ 光照条件')+' | '+(measureType==='resp'?'呼吸速率':'净光合速率'), boxCX, boxY+25);
+        ctx.fillStyle='rgba(255,255,255,.48)';ctx.font='8px "PingFang SC","Microsoft YaHei",sans-serif';
+        if(condType==='dark'){
+            ctx.fillText('液滴移速 = O₂消耗速率', boxCX, boxY+50);
+            ctx.fillText('= 呼吸速率', boxCX, boxY+67);
+        }else{
+            ctx.fillText('液滴移速 = O₂释放速率 − O₂消耗速率', boxCX, boxY+50);
+            ctx.fillText('= 净光合速率', boxCX, boxY+67);
+        }
+    }
+
+    // ------ 步骤标签 ------
+    var lbl=document.getElementById('opStepLabel');
+    var m=getMatName(curMat);
+    var allDone=f.plantInBottle&&f.beakerInBottle&&f.tubeConnected&&f.stopperSealed;
+    var doneCount=(f.plantInBottle?1:0)+(f.beakerInBottle?1:0)+(f.tubeConnected?1:0)+(f.stopperSealed?1:0);
+    if(lbl)lbl.textContent='材料：'+m+' | '+(allDone?'✅ 装置就绪（'+doneCount+'/4）':(doneCount+'/4 步骤完成'));
+}
+
+
+
+// ====== 定量实验操作台绘制函数 ======
+
+// 广口瓶（带瓶塞和叶圆片）
+function drawBottleOnBench(ctx, bx, by, bw, bh, f){
+    var m=MATS[curMat]||{color:'#3a9e5c'};
+    var rimTop=by-bh*.56, rimBot=by-bh*.46;
+    var neckBot=by-bh*.34;
+    var bodyBot=by+bh*.38, bottomY=by+bh*.48;
+    var bodyW=bw, neckW=bw*.7, rimW=bw*.82;
+
+    // 瓶底阴影
+    ctx.fillStyle='rgba(0,0,0,.18)';
+    ctx.beginPath();ctx.ellipse(bx, bottomY+4, bodyW*.5, 6, 0, 0, Math.PI*2);ctx.fill();
+
+    // 瓶身
+    var bodyG=ctx.createLinearGradient(bx-bodyW*.5,0,bx+bodyW*.5,0);
+    bodyG.addColorStop(0,'rgba(185,210,228,.12)');bodyG.addColorStop(.4,'rgba(218,238,248,.22)');bodyG.addColorStop(.6,'rgba(218,238,248,.22)');bodyG.addColorStop(1,'rgba(170,198,218,.1)');
+    ctx.fillStyle=bodyG;
+    ctx.beginPath();
+    ctx.moveTo(bx-neckW*.82, neckBot);ctx.lineTo(bx-bodyW*.48, bodyBot);
+    ctx.quadraticCurveTo(bx-bodyW*.5, bottomY+3, bx-bodyW*.44, bottomY);
+    ctx.lineTo(bx+bodyW*.44, bottomY);
+    ctx.quadraticCurveTo(bx+bodyW*.5, bottomY+3, bx+bodyW*.48, bodyBot);
+    ctx.lineTo(bx+neckW*.82, neckBot);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(145,185,210,.38)';ctx.lineWidth=1.4;ctx.stroke();
+
+    // 瓶底玻璃
+    ctx.fillStyle='rgba(215,235,248,.1)';
+    ctx.beginPath();ctx.ellipse(bx, bottomY, bodyW*.47, 4, 0, 0, Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(170,205,228,.2)';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(bx, bottomY, bodyW*.47, 4, 0, 0, Math.PI*2);ctx.stroke();
+
+    // 瓶颈
+    ctx.fillStyle='rgba(190,215,232,.07)';
+    ctx.beginPath();ctx.moveTo(bx-neckW*.78, rimBot);ctx.lineTo(bx-neckW*.82, neckBot);
+    ctx.lineTo(bx+neckW*.82, neckBot);ctx.lineTo(bx+neckW*.78, rimBot);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(145,185,210,.35)';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(bx-neckW*.78, rimBot);ctx.lineTo(bx-neckW*.82, neckBot);
+    ctx.moveTo(bx+neckW*.78, rimBot);ctx.lineTo(bx+neckW*.82, neckBot);ctx.stroke();
+
+    // 瓶口厚沿
+    var rimG=ctx.createLinearGradient(bx-rimW*.5, rimTop, bx+rimW*.5, rimBot);
+    rimG.addColorStop(0,'rgba(168,200,222,.48)');rimG.addColorStop(.5,'rgba(232,245,252,.66)');rimG.addColorStop(1,'rgba(155,188,212,.48)');
+    ctx.fillStyle=rimG;
+    ctx.beginPath();ctx.moveTo(bx-rimW*.5, rimTop);ctx.lineTo(bx-neckW*.78, rimBot);
+    ctx.lineTo(bx+neckW*.78, rimBot);ctx.lineTo(bx+rimW*.5, rimTop);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(130,170,200,.5)';ctx.lineWidth=1.2;ctx.stroke();
+    ctx.fillStyle='rgba(205,232,246,.2)';
+    ctx.beginPath();ctx.ellipse(bx, rimTop, rimW*.5, 7, 0, 0, Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(160,198,220,.52)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.ellipse(bx, rimTop, rimW*.5, 7, 0, 0, Math.PI*2);ctx.stroke();
+
+    // 植物入瓶（整株植物显示在瓶中，左侧）
+    if(f.plantInBottle){
+        var stemBX=bx-bodyW*.26, stemBY=by+bh*.3;
+        var m2=m;
+
+        // 土壤/基质
+        var soilY=by+bh*.33;
+        ctx.fillStyle='rgba(55,35,18,.35)';
+        ctx.beginPath();ctx.ellipse(stemBX, soilY, bodyW*.24, 4, 0, 0, Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(70,45,22,.2)';
+        ctx.beginPath();ctx.ellipse(stemBX-3, soilY-2, bodyW*.14, 2.5, 0, 0, Math.PI*2);ctx.fill();
+
+        // 根系（土壤中隐约可见）
+        ctx.strokeStyle='rgba(120,90,60,.15)';ctx.lineWidth=.8;
+        for(var ri=0;ri<4;ri++){
+            var ra=0.3+ri*0.6,rx=stemBX-6+ri*5;
+            ctx.beginPath();ctx.moveTo(stemBX, soilY);
+            ctx.quadraticCurveTo(rx, soilY+6, rx+3, soilY+10);ctx.stroke();
+        }
+
+        // 主茎 — 粗壮，竖直向上
+        var stemTopX=stemBX+6, stemTopY=by-bh*.42;
+        var stemG=ctx.createLinearGradient(stemBX,0,stemBX+4,0);
+        stemG.addColorStop(0,'#3a6a2a');stemG.addColorStop(.5,'#4d8038');stemG.addColorStop(1,'#3a6a2a');
+        ctx.strokeStyle=stemG;ctx.lineWidth=3.5;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(stemBX, soilY-2);
+        ctx.quadraticCurveTo(stemBX+3, soilY-35, stemTopX, stemTopY);ctx.stroke();
+        // 主茎高光
+        ctx.strokeStyle='rgba(150,200,130,.12)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(stemBX-1, soilY-4);
+        ctx.quadraticCurveTo(stemBX+2, soilY-35, stemTopX-1, stemTopY);ctx.stroke();
+
+        // 左分枝
+        var lbX=stemBX-8, lbY=by-bh*.05;
+        ctx.strokeStyle='#3a6628';ctx.lineWidth=2.2;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(stemBX+1, soilY-18);
+        ctx.quadraticCurveTo(stemBX-10, soilY-40, lbX-10, lbY-15);ctx.stroke();
+        // 左分枝2
+        ctx.strokeStyle='#356022';ctx.lineWidth=1.8;
+        ctx.beginPath();ctx.moveTo(stemBX-2, soilY-10);
+        ctx.quadraticCurveTo(stemBX-18, soilY-25, stemBX-24, soilY-42);ctx.stroke();
+
+        // 右分枝
+        var rbX=stemBX+18, rbY=by-bh*.12;
+        ctx.strokeStyle='#3a6628';ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(stemBX+2, soilY-22);
+        ctx.quadraticCurveTo(stemBX+14, soilY-38, rbX, rbY-10);ctx.stroke();
+
+        // 叶片绘制
+        function drawBLeaf(lx, ly, sz, angle, flip){
+            ctx.save();ctx.translate(lx, ly);ctx.rotate(angle);
+            var sc=flip?-1:1;
+            // 叶形 — 更自然的卵形
+            ctx.beginPath();
+            ctx.moveTo(0, sz*.05);
+            ctx.bezierCurveTo(-sz*.42*sc, sz*.1, -sz*.55*sc, -sz*.3, 0, -sz*.55);
+            ctx.bezierCurveTo(sz*.55*sc, -sz*.3, sz*.42*sc, sz*.1, 0, sz*.05);
+            var glg=ctx.createLinearGradient(0,-sz*.6,0,sz*.1);
+            glg.addColorStop(0, rgba2(m2.color, 1.25));
+            glg.addColorStop(.35, rgba2(m2.color, .95));
+            glg.addColorStop(.7, rgba2(m2.color, .65));
+            glg.addColorStop(1, rgba2(m2.color, .3));
+            ctx.fillStyle=glg;ctx.fill();
+            ctx.strokeStyle='rgba(20,55,18,.25)';ctx.lineWidth=.7;ctx.stroke();
+            // 主脉
+            ctx.beginPath();ctx.moveTo(0, -sz*.5);ctx.lineTo(0, sz*.02);
+            ctx.strokeStyle='rgba(25,60,18,.25)';ctx.lineWidth=.6;ctx.stroke();
+            // 侧脉（3对）
+            for(var vi=0;vi<3;vi++){
+                var vy=-sz*.12-vi*sz*.13;
+                ctx.beginPath();ctx.moveTo(0, vy);
+                ctx.quadraticCurveTo(-sz*.22*sc, vy-sz*.06, -sz*.32*sc, vy-sz*.1);ctx.stroke();
+                ctx.beginPath();ctx.moveTo(0, vy);
+                ctx.quadraticCurveTo(sz*.18*sc, vy-sz*.05, sz*.28*sc, vy-sz*.08);ctx.stroke();
+            }
+            // 叶尖高光
+            ctx.fillStyle='rgba(200,240,180,.12)';
+            ctx.beginPath();ctx.arc(0, -sz*.35, sz*.12, 0, Math.PI*2);ctx.fill();
+            ctx.restore();
+        }
+
+        // 主茎叶片（自下而上逐渐变小）
+        drawBLeaf(stemBX+6, soilY-22, 15, -0.5, false);
+        drawBLeaf(stemBX+7, soilY-42, 17, -0.3, true);
+        drawBLeaf(stemBX+9, soilY-60, 14, -0.15, false);
+        drawBLeaf(stemTopX+2, stemTopY+20, 12, 0.05, true);
+        drawBLeaf(stemTopX, stemTopY+35, 9, 0.2, false);
+
+        // 左分枝叶片
+        drawBLeaf(stemBX-12, soilY-30, 14, -0.85, true);
+        drawBLeaf(lbX-8, lbY+5, 13, -0.7, false);
+        drawBLeaf(lbX-2, lbY-12, 10, -0.55, true);
+        drawBLeaf(stemBX-20, soilY-38, 11, -1.0, false);
+
+        // 右分枝叶片
+        drawBLeaf(stemBX+16, soilY-32, 13, 0.65, false);
+        drawBLeaf(rbX-4, rbY+2, 12, 0.5, true);
+        drawBLeaf(rbX+6, rbY-8, 9, 0.8, false);
+
+        // 茎节标记
+        ctx.fillStyle='rgba(60,40,20,.15)';
+        ctx.beginPath();ctx.arc(stemBX+1, soilY-18, 2, 0, Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(stemBX+2, soilY-35, 1.8, 0, Math.PI*2);ctx.fill();
+    }
+
+    // 烧杯放入瓶中（整杯塞入）
+    if(f.beakerInBottle){
+        var bkw=24, bkh=38;
+        var bkX=bx+bodyW*.2, bkY=by+bh*.08;
+        // 烧杯（瓶中）
+        ctx.fillStyle='rgba(200,220,235,.12)';
+        ctx.beginPath();ctx.moveTo(bkX-bkw, bkY-bkh*.4);ctx.lineTo(bkX-bkw+2, bkY+bkh);
+        ctx.quadraticCurveTo(bkX-bkw, bkY+bkh+2, bkX-bkw+4, bkY+bkh+2);
+        ctx.lineTo(bkX+bkw-4, bkY+bkh+2);
+        ctx.quadraticCurveTo(bkX+bkw, bkY+bkh+2, bkX+bkw-2, bkY+bkh);
+        ctx.lineTo(bkX+bkw, bkY-bkh*.4);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(155,190,215,.5)';ctx.lineWidth=1;ctx.stroke();
+        // 杯中溶液
+        var sol2=_qop._solutionInBottle||_qop._solution||'nahco3';
+        var sb2=sol2==='naoh'?[140,190,165]:[100,180,140];
+        ctx.fillStyle='rgba('+sb2.join(',')+',.5)';
+        ctx.fillRect(bkX-bkw+4, bkY+bkh-20, bkw*2-8, 18);
+        ctx.fillStyle='rgba('+sb2.join(',')+',.2)';
+        ctx.beginPath();ctx.ellipse(bkX, bkY+bkh-20, bkw-5, 1.5, 0, 0, Math.PI);ctx.fill();
+        // 杯口椭圆
+        ctx.strokeStyle='rgba(170,200,218,.4)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.ellipse(bkX, bkY-bkh*.4, bkw-3, 3.5, 0, 0, Math.PI*2);ctx.stroke();
+    }
+
+    // 瓶塞（始终显示，tubeConnected 前松放、之后紧塞）
+    drawStopperOnBottle(ctx, bx, rimTop, rimBot, rimW, neckW, f);
+}
+
+// 烧杯（操作台上）
+function drawBeakerOnQuantBench(ctx, bx, by, hasSolution){
+    var bw=28, bh=45;
+    // 阴影
+    ctx.fillStyle='rgba(0,0,0,.15)';
+    ctx.beginPath();ctx.ellipse(bx, by+bh+4, bw-2, 3, 0, 0, Math.PI*2);ctx.fill();
+    // 杯身
+    ctx.fillStyle='rgba(200,220,235,.08)';
+    ctx.beginPath();ctx.moveTo(bx-bw, by-bh*.5);ctx.lineTo(bx-bw+3, by+bh);
+    ctx.quadraticCurveTo(bx-bw, by+bh+3, bx-bw+5, by+bh+3);
+    ctx.lineTo(bx+bw-5, by+bh+3);
+    ctx.quadraticCurveTo(bx+bw, by+bh+3, bx+bw-3, by+bh);
+    ctx.lineTo(bx+bw, by-bh*.5);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(160,195,220,.45)';ctx.lineWidth=1.2;ctx.stroke();
+    // 玻璃高光
+    ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(bx-bw+4, by-bh*.4, 2.5, bh*.8);
+    // 杯口
+    ctx.strokeStyle='rgba(175,205,230,.5)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.ellipse(bx, by-bh*.5, bw-3, 4, 0, 0, Math.PI*2);ctx.stroke();
+    // 溶液
+    if(hasSolution){
+        var solBase2=_qop._solution==='naoh'?[140,190,165]:[100,180,140];
+        ctx.fillStyle='rgba('+solBase2.join(',')+',.55)';
+        ctx.fillRect(bx-bw+5, by+bh-28, bw*2-10, 26);
+        ctx.fillStyle='rgba('+solBase2.join(',')+',.25)';
+        ctx.beginPath();ctx.ellipse(bx, by+bh-28, bw-6, 2, 0, 0, Math.PI);ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,.2)';
+        ctx.beginPath();ctx.ellipse(bx, by+bh-28, bw-4, 1.5, 0, 0, Math.PI);ctx.fill();
+        // 溶液标签
+        ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='bold 8px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText(_qop._solution==='naoh'?'NaOH':'NaHCO₃', bx, by+bh-13);
+    }
+    // 标签
+    ctx.fillStyle='rgba(255,255,255,.42)';ctx.font='8px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    ctx.fillText('烧杯', bx, by+bh+26);
+}
+
+// 刻度玻璃管（直角 L 形，连接后显示）
+function drawGlassTubeOnBench(ctx, bx, by, bw, bh, f){
+    var rimTop=by-bh*.56, rimW=bw*.82;
+    var vertH=30, tl=_qop.tubeLen||280;
+    var startX, startY, bendX, bendY;
+    if(f.stopperSealed){
+        // 态2：管从瓶口塞子伸出
+        startX=bx+7; startY=rimTop-8;
+    } else {
+        // 态1：管从旁边瓶塞顶部伸出
+        var sh2=(by-bh*.46)-(by-bh*.56)+10;
+        startX=bx+rimW*1.6; startY=rimTop-sh2*.2-sh2*.5;
+    }
+    bendX=startX; bendY=startY-vertH;
+
+    // 垂直段
+    ctx.strokeStyle='rgba(180,210,230,.5)';ctx.lineWidth=3;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(startX, startY);ctx.lineTo(bendX, bendY);ctx.stroke();
+    // 直角弯头
+    ctx.beginPath();ctx.arc(bendX, bendY, 4, Math.PI, Math.PI*1.5);ctx.stroke();
+    // 水平段
+    ctx.beginPath();ctx.moveTo(bendX, bendY);ctx.lineTo(bendX+tl, bendY);ctx.stroke();
+    // 管内高光
+    ctx.strokeStyle='rgba(255,255,255,.13)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(startX-2, startY+2);ctx.lineTo(bendX-1, bendY+1);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bendX+2, bendY-1);ctx.lineTo(bendX+tl, bendY-1);ctx.stroke();
+
+    // 水平段刻度
+    var horzY=bendY;
+    for(var k=0;k<14;k++){
+        var mkx=bendX+24+k*(tl-44)/13;
+        ctx.fillStyle='rgba(180,200,215,.4)';
+        ctx.fillRect(mkx, horzY+3, 1, k%2===0?6:3);
+        if(k%2===0){ctx.fillStyle='rgba(180,200,215,.3)';ctx.font='7px monospace';ctx.textAlign='center';ctx.fillText((k*.4).toFixed(1)+'mL',mkx,horzY+23)}
+    }
+
+    // 红色液滴
+    var dp=_qop.dropPos;
+    if(_qop._ready){
+        if(!_qop._lastTick)_qop._lastTick=Date.now();
+        var now2=Date.now(), dt=(now2-_qop._lastTick)/1000;
+        _qop._lastTick=now2;
+        var simRate=condType==='dark'?-0.6:1.2;
+        if(measureType==='resp')simRate=-0.6;
+        _qop.dropPos+=simRate*dt*0.1;
+        _qop.dropPos=Math.max(0.05,Math.min(0.95,_qop.dropPos));
+        dp=_qop.dropPos;
+    }
+    var dropX=bendX+20+dp*(tl-44);
+    // 液滴脉动光晕
+    var pulseR=8+Math.sin(Date.now()*.008)*2;
+    ctx.fillStyle='rgba(255,80,80,.25)';ctx.beginPath();ctx.arc(dropX, horzY, pulseR, 0, Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ee3333';ctx.beginPath();ctx.arc(dropX, horzY, 4, 0, Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(200,50,50,.7)';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='rgba(255,200,200,.7)';ctx.beginPath();ctx.arc(dropX-1.5, horzY-1.5, 1.5, 0, Math.PI*2);ctx.fill();
+
+    // 方向说明
+    ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='7px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    ctx.fillText(condType==='dark'?'←  O₂消耗  液滴持续左移':'O₂释放  液滴持续右移 →', bendX+tl*.45, horzY-17);
+}
+
+// 瓶塞（3 态：0=放在瓶旁 1=玻璃管插入但仍未塞 2=已塞入瓶口）
+function drawStopperOnBottle(ctx, bx, rimTop, rimBot, rimW, neckW, f){
+    var sg, tg;
+    if(f.stopperSealed){
+        // 态2：紧塞入瓶口
+        sg=ctx.createLinearGradient(bx-rimW*.35,0,bx+rimW*.35,0);
+        sg.addColorStop(0,'#5a5048');sg.addColorStop(.2,'#7a6d64');sg.addColorStop(.5,'#8e8076');sg.addColorStop(.8,'#7a6d64');sg.addColorStop(1,'#4a4038');
+        ctx.fillStyle=sg;
+        ctx.beginPath();ctx.moveTo(bx-rimW*.46, rimTop-2);ctx.lineTo(bx-rimW*.32, rimBot+3);
+        ctx.lineTo(bx+rimW*.32, rimBot+3);ctx.lineTo(bx+rimW*.46, rimTop-2);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=.8;ctx.stroke();
+        tg=ctx.createLinearGradient(bx-rimW*.46,rimTop-6,bx+rimW*.46,rimTop-6);
+        tg.addColorStop(0,'#6b5f56');tg.addColorStop(.5,'#96887e');tg.addColorStop(1,'#544a40');
+        ctx.fillStyle=tg;
+        ctx.beginPath();ctx.ellipse(bx, rimTop-5, rimW*.46, 6, 0, 0, Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=.7;ctx.stroke();
+        ctx.fillStyle='rgba(40,35,32,.75)';ctx.fillRect(bx+4, rimTop-12, 7, 16);
+    } else {
+        // 态0/1：瓶塞放在瓶口旁边，尺寸严格匹配瓶口
+        var sh=(rimBot-rimTop)*1.6; // 塞体高度（比瓶口高）
+        var swTop=rimW*.58, swBot=rimW*.5; // 上下半宽
+        var scx=bx+rimW*1.6, scy=rimTop-sh*.2;
+        // 阴影
+        ctx.fillStyle='rgba(0,0,0,.12)';
+        ctx.beginPath();ctx.ellipse(scx, scy+sh*.85, swTop*.9, 3, 0, 0, Math.PI*2);ctx.fill();
+        // 塞体梯形
+        sg=ctx.createLinearGradient(scx-swTop,0,scx+swTop,0);
+        sg.addColorStop(0,'#5a5048');sg.addColorStop(.3,'#7d7066');sg.addColorStop(.5,'#8e8076');sg.addColorStop(.7,'#7d7066');sg.addColorStop(1,'#4e443c');
+        ctx.fillStyle=sg;
+        ctx.beginPath();ctx.moveTo(scx-swTop, scy);ctx.lineTo(scx-swBot, scy+sh);
+        ctx.lineTo(scx+swBot, scy+sh);ctx.lineTo(scx+swTop, scy);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=.8;ctx.stroke();
+        // 顶部椭圆
+        tg=ctx.createLinearGradient(scx-swTop,scy,scx+swTop,scy);
+        tg.addColorStop(0,'#6b5f56');tg.addColorStop(.5,'#96887e');tg.addColorStop(1,'#5a5048');
+        ctx.fillStyle=tg;
+        ctx.beginPath();ctx.ellipse(scx, scy, swTop, sh*.18, 0, 0, Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=.6;ctx.stroke();
+        if(f.tubeConnected){
+            // 态1：玻璃管已插入瓶塞
+            ctx.fillStyle='rgba(40,35,32,.7)';ctx.fillRect(scx+2, scy-sh*.5, 6, sh*.8);
+        } else {
+            // 态0：插孔虚线
+            ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.8;ctx.setLineDash([2,2]);
+            ctx.beginPath();ctx.arc(scx, scy+sh*.1, swTop*.15, 0, Math.PI*2);ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        // 标签
+        if(f.tubeConnected&&!f.stopperSealed){
+            var pulse4=.4+.12*Math.sin(Date.now()*.005);
+            ctx.strokeStyle='rgba(82,183,136,'+pulse4+')';ctx.lineWidth=2;ctx.setLineDash([3,3]);
+            ctx.beginPath();ctx.ellipse(scx, scy+sh*.4, swTop*1.1, sh*.65, 0, 0, Math.PI*2);ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        ctx.fillStyle='rgba(255,255,255,.38)';ctx.font='7px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText(f.stopperSealed?'':(f.tubeConnected?'👆 点击瓶塞塞入':'瓶塞'), scx, scy+sh+24);
+    }
+    // 高光
+    if(f.stopperSealed){
+        ctx.fillStyle='rgba(255,255,255,.06)';
+        ctx.beginPath();ctx.arc(bx-rimW*.15, rimTop-8, 3, 0, Math.PI*2);ctx.fill();
+    }
+}
+
+
+// 主渲染
+function renderOpCvs(){
+    var cvs=document.getElementById('opCvs');if(!cvs||!op.ctx)return;
+    // 定量模式：使用独立的渲染器
+    if(expType==='quantitative'){renderQuantOpCvs();return}
+    var ctx=op.ctx,W=op.CW,H=op.CH;
+    ctx.clearRect(0,0,W,H);
+
+    // 实验台面 — 木纹质感
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#1a261d');bg.addColorStop(.3,'#1e2c20');bg.addColorStop(.7,'#182219');bg.addColorStop(1,'#141e16');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    // 木纹纹理
+    ctx.strokeStyle='rgba(255,255,255,.01)';ctx.lineWidth=1;
+    for(var i=0;i<W;i+=30){
+        ctx.beginPath();ctx.moveTo(i,0);ctx.bezierCurveTo(i+5,H*.3,i-4,H*.7,i+3,H);ctx.stroke();
+    }
+    // 台面前缘
+    var fg=ctx.createLinearGradient(0,H-12,0,H);
+    fg.addColorStop(0,'#1e2c20');fg.addColorStop(.6,'#263826');fg.addColorStop(1,'#1a261d');
+    ctx.fillStyle=fg;ctx.fillRect(0,H-12,W,12);
+    ctx.strokeStyle='rgba(82,183,136,.15)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(0,H-12);ctx.lineTo(W,H-12);ctx.stroke();
+    ctx.strokeStyle='rgba(82,183,136,.08)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,H-1);ctx.lineTo(W,H-1);ctx.stroke();
+
+    // 步骤<6：操作台小器具；6-7：放大注射器+分布烧杯；8+：台灯米尺
+    if(op.step<6){
+        drawLeaf(ctx);
+        drawDiscs(ctx);
+        if(op.step>=3)drawSyringeOnBench(ctx);
+        if(op.step>=5)drawBeakerOnBench(ctx);
+        drawDragFeedback(ctx);
+        drawCustomCursor(ctx);
+    }
+    if(op.step>=6&&op.step<8){
+        drawEnlargedSyringe(ctx);
+    }
+    if(op.step>=7)drawDistBeakers(ctx);
+    if(op.step>=9&&ctrlVar==='temp')drawLampOnBench(ctx);
+    if(op.step>=8&&ctrlVar!=='temp'){drawLampOnBench(ctx);if(op.step>=9)drawRulerOnBench(ctx);if(op.step>=10)drawCompleteMsg(ctx)}
+
+    var lbl=document.getElementById('opStepLabel');
+    var m=getMatName(curMat);
+    var stepNames=['等待开始','打孔','圆片已打出','装填注射器','圆片已装填','加水','注射器抽气','分配圆片到烧杯','放置台灯','拖动台灯调距'];
+    if(lbl)lbl.textContent='材料：'+m+' | '+(op.step>=99?'✅ 完成':stepNames[op.step]||'步骤'+(op.step+1));
+}
+
+// 绘制叶片 — 真实质感
+function drawLeaf(ctx){
+    if(!op.leafCX)return;
+    var x=op.leafCX,y=op.leafCY,w=op.leafW,h=op.leafH;
+    var m=MATS[curMat]||{color:'#3a9e5c'};
+    var c1=m.color,c2=rgba2(m.color,.6);
+
+    // 台面阴影
+    ctx.fillStyle='rgba(0,0,0,.25)';
+    ctx.beginPath();ctx.ellipse(x,y+h*.38,w*.48,h*.07,0,0,Math.PI*2);ctx.fill();
+
+    // 叶柄
+    ctx.strokeStyle='#4a7a3a';ctx.lineWidth=3;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y+h*.33);ctx.quadraticCurveTo(x-w*.08,y-h*.1,x-w*.25,y-h*.4);ctx.stroke();
+    ctx.strokeStyle='#3a6a2a';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x,y+h*.33);ctx.quadraticCurveTo(x-w*.1,y-h*.05,x-w*.3,y-h*.38);ctx.stroke();
+
+    // 叶片主体 — 双层渐变
+    var lg=ctx.createLinearGradient(x-w*.35,y-h*.25,x+w*.3,y+h*.2);
+    lg.addColorStop(0,rgba2(c1,.85));lg.addColorStop(.35,c1);lg.addColorStop(.55,rgba2(c1,1.15));lg.addColorStop(.8,rgba2(c1,.7));lg.addColorStop(1,'#1a3a18');
+    ctx.fillStyle=lg;
+    ctx.beginPath();
+    ctx.moveTo(x,y+h*.32);
+    ctx.bezierCurveTo(x-w*.43,y+h*.18,x-w*.42,y-h*.22,x-w*.12,y-h*.35);
+    ctx.bezierCurveTo(x-w*.05,y-h*.38,x+w*.05,y-h*.38,x+w*.12,y-h*.35);
+    ctx.bezierCurveTo(x+w*.42,y-h*.22,x+w*.43,y+h*.18,x,y+h*.32);
+    ctx.fill();
+
+    // 叶缘描边
+    ctx.strokeStyle='rgba(30,60,20,.3)';ctx.lineWidth=1.2;
+    ctx.beginPath();
+    ctx.moveTo(x,y+h*.32);
+    ctx.bezierCurveTo(x-w*.43,y+h*.18,x-w*.42,y-h*.22,x-w*.12,y-h*.35);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x+w*.12,y-h*.35);
+    ctx.bezierCurveTo(x+w*.42,y-h*.22,x+w*.43,y+h*.18,x,y+h*.32);
+    ctx.stroke();
+
+    // 主叶脉
+    ctx.strokeStyle='rgba(35,75,30,.45)';ctx.lineWidth=1.5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x,y+h*.3);ctx.quadraticCurveTo(x-w*.04,y,x-w*.12,y-h*.3);ctx.stroke();
+    // 侧脉
+    ctx.strokeStyle='rgba(35,75,30,.25)';ctx.lineWidth=.7;
+    for(var i=0;i<6;i++){
+        var vy=y+h*.2-i*h*.09;
+        var sx=x-w*.04+i*3;
+        ctx.beginPath();ctx.moveTo(sx,vy);ctx.quadraticCurveTo(sx-w*.14+i*5,vy-7,sx-w*.22+i*10,vy-4);ctx.stroke();
+        if(i<5){ctx.beginPath();ctx.moveTo(sx,vy+2);ctx.quadraticCurveTo(sx+w*.1+i*2,vy+5,sx+w*.18+i*4,vy+8);ctx.stroke()}
+    }
+
+    // 高光斑点
+    ctx.fillStyle='rgba(180,220,160,.1)';
+    ctx.beginPath();ctx.ellipse(x-w*.05,y-h*.1,14,22,-.2,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x+w*.08,y-h*.15,8,14,.15,0,Math.PI*2);ctx.fill();
+
+    // 打孔提示圈（step 1）
+    if(op.step===1&&op.activeTool==='punch'){
+        ctx.font='9px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillStyle='rgba(255,255,255,.45)';
+        ctx.fillText('点击叶片打孔，避开大叶脉',x,y-h*.57);
+        for(var j=0;j<3;j++){
+            var cx2=x-w*.15+j*w*.15,cy2=y-h*.05+j*h*.05;
+            ctx.strokeStyle='rgba(255,255,200,'+(.35+.08*Math.sin(Date.now()*.004+j*2.5))+')';
+            ctx.lineWidth=1.8;ctx.setLineDash([3,3]);
+            ctx.beginPath();ctx.arc(cx2,cy2,10,0,Math.PI*2);ctx.stroke();
+            ctx.setLineDash([]);
+        }
+    }
+}
+
+// 绘制圆片 — 3D 叶圆片（带动画）
+function drawDiscs(ctx){
+    var m=MATS[curMat]||{color:'#3a9e5c'};
+    var now=Date.now();
+
+    // 拖拽时轻微提亮圆片
+    if(op.dragTarget==='discs'){
+        var avgX=0,avgY=0;op.discs.forEach(function(d){avgX+=d.x;avgY+=d.y});avgX/=op.discs.length;avgY/=op.discs.length;
+        ctx.fillStyle='rgba(180,220,200,.08)';ctx.beginPath();ctx.arc(avgX,avgY,52,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='9px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText('拖拽圆片',avgX,avgY-50);
+    }
+
+    op.discs.forEach(function(d,i){
+        var dx=d.x,dy=d.y;
+        // 拖拽中：直接用鼠标位置，跳过所有动画
+        if(op.dragTarget==='discs'){
+            // dx/dy already set from d.x/d.y above
+        }
+        // 弹出动画：从打孔点过渡到目标排列位置
+        else if(d._anim){
+            var elapsed=now-d._anim;var dur=350;
+            if(elapsed<dur){
+                var t=Math.min(1,elapsed/dur);
+                t=1-Math.pow(1-t,3);
+                dx=lerp(d.x,d.tx,t);dy=lerp(d.y,d.ty,t);
+                d._cx=dx;d._cy=dy;
+            }else{
+                d._anim=0;dx=d.tx;dy=d.ty;d._cx=dx;d._cy=dy;
+            }
+        }else if(d._cx!==undefined&&d._anim===0){dx=d._cx;dy=d._cy}
+        // 注射器内漂浮（最多展示10片可见，其余隐藏）
+        if(d.inSyringe&&op.step>=3){
+            if(i>=10)return; // 跳过绘制但先不restore
+            if(d._sinkDelay&&now-d._sinkDelay<400){
+                var st=Math.min(1,(now-d._sinkDelay)/400);st=st*st;
+                dx=lerp(d._cx||d.tx,op.syringeX+(i%2===0?-1:1)*8,st);
+                dy=lerp(d._cy||d.ty,op.syringeY-55+(i%10)*6,st);
+                if(st>=1)d._sinkDelay=0;
+            }else{
+                dx=op.syringeX+(i%2===0?-1:1)*8+Math.sin(Date.now()*.004+i)*2;
+                dy=op.syringeY-55+(i%10)*6;
+            }
+            d._cx=dx;d._cy=dy;
+        }
+        ctx.save();ctx.translate(dx,dy);ctx.rotate(d.rot||0);
+        // 阴影
+        ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.arc(1,1,6,0,Math.PI*2);ctx.fill();
+        // 圆片主体
+        ctx.beginPath();ctx.arc(0,0,5.5,0,Math.PI*2);
+        var dg=ctx.createRadialGradient(-1.5,-1.5,0,0,0,5.5);
+        dg.addColorStop(0,rgba2(m.color,1.2));dg.addColorStop(.5,rgba2(m.color,.9));dg.addColorStop(1,rgba2(m.color,.5));
+        ctx.fillStyle=dg;ctx.fill();
+        // 边缘
+        ctx.strokeStyle='rgba(20,50,15,.35)';ctx.lineWidth=.6;ctx.stroke();
+        // 叶脉纹理
+        ctx.strokeStyle='rgba(30,60,20,.15)';ctx.lineWidth=.3;
+        ctx.beginPath();ctx.moveTo(-2,0);ctx.lineTo(2,0);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,2);ctx.stroke();
+        // 高光点
+        ctx.fillStyle='rgba(200,240,180,.2)';ctx.beginPath();ctx.arc(-2,-2,1.8,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+ctx.shadowBlur=0;
+    });
+}
+
+// 绘制注射器 — 真实医用注射器（含吸水动画）
+function drawSyringeOnBench(ctx){
+    var sx=op.syringeX,sy=op.syringeY,sw=op.syringeW,sh=op.syringeH;
+
+    // 吸水动画状态更新
+    var dipY=0,waterLevel=0;
+    if(op._dipPhase){
+        var el=Date.now()-op._dipStart;
+        if(op._dipPhase===1){ // 伸入烧杯
+            var t=Math.min(1,el/500);t=1-Math.pow(1-t,2);
+            dipY=35*t;
+            if(el>=500){op._dipPhase=2;op._dipStart=Date.now()}
+        }
+        if(op._dipPhase===2){ // 吸水
+            dipY=35;
+            var t2=Math.min(1,el/700);t2=1-Math.pow(1-t2,2);
+            waterLevel=(sh-40)*t2;
+            if(el>=700){op._dipPhase=3;op._dipStart=Date.now()}
+        }
+        if(op._dipPhase===3){ // 提起
+            var t3=Math.min(1,el/400);t3=t3*t3;
+            dipY=35*(1-t3);waterLevel=sh-40;
+            if(el>=400){op._dipPhase=0;op._waterAnim=0;op.step=6;updateEquipHint();drawEquipCvs()}
+        }
+        sy+=dipY;
+    }
+
+    // 阴影
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(sx,sy,sw/2+3,sh*.08,0,0,Math.PI*2);ctx.fill();
+    // 筒身玻璃
+    var g=ctx.createLinearGradient(sx-sw/2,0,sx+sw/2,0);
+    g.addColorStop(0,'rgba(200,218,235,.45)');g.addColorStop(.2,'rgba(235,245,252,.6)');g.addColorStop(.45,'rgba(248,252,255,.65)');g.addColorStop(.55,'rgba(248,252,255,.65)');g.addColorStop(.8,'rgba(235,245,252,.6)');g.addColorStop(1,'rgba(195,212,230,.45)');
+    ctx.fillStyle=g;
+    ctx.beginPath();rRect2Path(ctx,sx-sw/2,sy-sh,sw,sh,5);ctx.fill();
+    ctx.strokeStyle='rgba(145,165,185,.55)';ctx.lineWidth=1.2;ctx.stroke();
+    // 筒身刻度
+    ctx.strokeStyle='rgba(120,145,170,.3)';ctx.lineWidth=.5;
+    for(var k=0;k<8;k++){ctx.beginPath();ctx.moveTo(sx+sw/2-10,sy-sh+10+k*14);ctx.lineTo(sx+sw/2-2,sy-sh+10+k*14);ctx.stroke()}
+    // 左高光
+    ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(sx-sw/3,sy-sh+6,sw/7,sh-18);
+    // 右反光
+    ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(sx+sw/4,sy-sh+6,sw/10,sh-18);
+    // 筒缘 flange
+    var fy=sy-sh;
+    ctx.fillStyle='rgba(200,215,230,.55)';rRect2(ctx,sx-sw/2-4,fy-6,sw+8,10,3);
+    ctx.strokeStyle='rgba(150,170,190,.5)';ctx.lineWidth=.8;ctx.stroke();
+    // 推杆
+    var plungerY=fy-(op.pushedDown?0:(op.pulledUp?35:12));
+    ctx.fillStyle='rgba(130,145,165,.7)';ctx.fillRect(sx-3,plungerY-8,6,sh+20);
+    ctx.fillStyle='rgba(110,125,145,.8)';rRect2(ctx,sx-5,plungerY-14,10,10,3);
+    // 橡胶活塞
+    ctx.fillStyle='rgba(60,65,70,.8)';rRect2(ctx,sx-sw/2+2,fy+2,sw-4,7,2);
+    // 注射器嘴
+    ctx.fillStyle='rgba(180,200,215,.5)';
+    ctx.beginPath();ctx.moveTo(sx-sw/5,sy);ctx.lineTo(sx-sw/8,sy+8);ctx.lineTo(sx+sw/8,sy+8);ctx.lineTo(sx+sw/5,sy);ctx.fill();
+    ctx.strokeStyle='rgba(150,170,190,.5)';ctx.lineWidth=.8;ctx.stroke();
+    // 针头
+    ctx.strokeStyle='rgba(170,190,210,.6)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(sx,sy+8);ctx.lineTo(sx,sy+20);ctx.stroke();
+    ctx.fillStyle='rgba(140,190,225,.6)';ctx.beginPath();ctx.arc(sx,sy+22,2.5,0,Math.PI*2);ctx.fill();
+
+    // 液体
+    var wl2=waterLevel>0?waterLevel:(op.step>=6?sh-40:0);
+    if(wl2>2){
+        ctx.fillStyle='rgba(175,210,242,.38)';ctx.fillRect(sx-sw/2+3,sy-sh+20,sw-6,wl2);
+        ctx.fillStyle='rgba(180,215,245,.15)';ctx.beginPath();ctx.ellipse(sx,sy-sh+20,sw/2-4,2.5,0,0,Math.PI);ctx.fill();
+    }
+
+    // 吸水时注射器针尖在烧杯水中的提示
+    if(op._dipPhase&&op._dipPhase<=2){
+        ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='9px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText(op._dipPhase===1?'伸入烧杯…':'吸入清水…',sx,sy+42);
+    }
+    if(op.step>=4&&op.discs.length>10){
+        var inCount=0;op.discs.forEach(function(d){if(d.inSyringe)inCount++});
+        if(inCount>10){ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='8px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.fillText('×'+inCount+'片',sx,sy-78)}
+    }
+}
+
+// 绘制烧杯 — 真实玻璃烧杯
+function drawBeakerOnBench(ctx){
+    var bx=op.beakerX,by=op.beakerY,bw=35,bh=55;
+    // 阴影
+    ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(bx,by+bh+2,bw-3,bh*.06,0,0,Math.PI*2);ctx.fill();
+    // 杯身
+    ctx.fillStyle='rgba(195,218,238,.1)';
+    ctx.beginPath();ctx.moveTo(bx-bw,by-bh);ctx.lineTo(bx-bw+4,by+bh);ctx.quadraticCurveTo(bx-bw,by+bh+4,bx-bw+5,by+bh+4);ctx.lineTo(bx+bw-5,by+bh+4);ctx.quadraticCurveTo(bx+bw,by+bh+4,bx+bw-4,by+bh);ctx.lineTo(bx+bw,by-bh);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(165,195,222,.5)';ctx.lineWidth=1.2;ctx.stroke();
+    // 玻璃高光
+    ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(bx-bw+5,by-bh+6,2.5,bh-14);
+    ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(bx+bw-8,by-bh+6,1.5,bh-14);
+    // 杯口椭圆
+    ctx.strokeStyle='rgba(175,205,230,.55)';ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.ellipse(bx,by-bh,bw-3,4.5,0,0,Math.PI*2);ctx.stroke();
+    // 刻度
+    ctx.strokeStyle='rgba(175,200,218,.25)';ctx.lineWidth=.6;
+    for(var k=0;k<3;k++){ctx.beginPath();ctx.moveTo(bx+14,by+bh-18-k*14);ctx.lineTo(bx+20,by+bh-18-k*14);ctx.stroke()}
+    // 水
+    if(op.hasWater){
+        ctx.fillStyle='rgba(140,198,228,.32)';ctx.fillRect(bx-bw+5,by+bh-42,bw*2-10,40);
+        ctx.fillStyle='rgba(150,205,235,.12)';ctx.beginPath();ctx.ellipse(bx,by+bh-42,bw-6,2,0,0,Math.PI);ctx.fill();
+    }
+    // 标签
+    if(op.step>=5&&op.activeTool==='beaker'){
+        ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText('拖动注射器至此吸水',bx,by+bh+34);
+    }
+}
+
+// 放大注射器视图（step 6+）
+// 几何布局：筒身从 topY 到 botY，推杆从上方伸出，锥形嘴从下方伸出
+function drawEnlargedSyringe(ctx){
+    var W=op.CW,H=op.CH;
+    var sw=82;                          // 筒身宽
+    var topY=42,botY=H-140;             // 筒身上下边界（画布坐标）
+    var barrelH=botY-topY;              // 筒身高
+    var cx=W*.36,cy=(topY+botY)/2;      // 筒身中心
+    var m=MATS[curMat]||{color:'#3a9e5c'};
+
+    // 背景卡
+    var cardY=topY-30,cardH=barrelH+110;
+    ctx.fillStyle='rgba(10,25,20,.5)';rRect2(ctx,cx-sw/2-24,cardY,sw+48,cardH,8);
+
+    // === 推杆（从上方伸出）===
+    var rodTop=topY-80;
+    if(op.pushedDown)rodTop+=50;
+    if(op.pulledUp)rodTop-=50;
+    var rodG2=ctx.createLinearGradient(cx-5,0,cx+5,0);
+    rodG2.addColorStop(0,'#8899aa');rodG2.addColorStop(.5,'#aabbcc');rodG2.addColorStop(1,'#7788aa');
+    ctx.fillStyle=rodG2;ctx.fillRect(cx-4.5,rodTop,9,topY-rodTop+10);
+    // 推杆把手
+    ctx.fillStyle='rgba(100,115,135,.85)';rRect2(ctx,cx-7,rodTop-8,14,12,3);
+    ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(cx-2,rodTop+2,2.5,topY-rodTop+6);
+
+    // === 筒缘 flange ===
+    ctx.fillStyle='rgba(195,212,228,.65)';rRect2(ctx,cx-sw/2-6,topY-6,sw+12,14,4);
+    ctx.strokeStyle='rgba(140,160,185,.5)';ctx.lineWidth=1;ctx.stroke();
+
+    // === 橡胶活塞（筒内顶部）===
+    var pistonY=topY+6;
+    ctx.fillStyle='rgba(55,60,65,.85)';rRect2(ctx,cx-sw/2+3,pistonY,sw-6,12,3);
+    ctx.fillStyle='rgba(70,75,80,.5)';ctx.fillRect(cx-sw/2+6,pistonY+4,sw-12,3);
+
+    // === 筒身玻璃 ===
+    var g=ctx.createLinearGradient(cx-sw/2,0,cx+sw/2,0);
+    g.addColorStop(0,'rgba(188,208,226,.4)');g.addColorStop(.15,'rgba(228,240,250,.58)');g.addColorStop(.35,'rgba(245,250,255,.68)');g.addColorStop(.5,'rgba(248,253,255,.72)');g.addColorStop(.65,'rgba(245,250,255,.68)');g.addColorStop(.85,'rgba(228,240,250,.58)');g.addColorStop(1,'rgba(183,202,220,.4)');
+    ctx.fillStyle=g;
+    ctx.beginPath();rRect2Path(ctx,cx-sw/2,pistonY+14,sw,barrelH-40,10);ctx.fill();
+    ctx.strokeStyle='rgba(140,160,185,.5)';ctx.lineWidth=1.8;ctx.stroke();
+
+    // 高光
+    ctx.fillStyle='rgba(255,255,255,.26)';ctx.fillRect(cx-sw/4-2,pistonY+20,sw/9,barrelH-60);
+    ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(cx+sw/4+3,pistonY+20,sw/11,barrelH-60);
+
+    // 刻度
+    ctx.strokeStyle='rgba(120,145,170,.32)';ctx.lineWidth=.6;
+    var gradTop=pistonY+20;
+    for(var i=0;i<10;i++){
+        var gy2=gradTop+i*(barrelH-60)/9;
+        ctx.beginPath();ctx.moveTo(cx+sw/2-16,gy2);ctx.lineTo(cx+sw/2-4,gy2);ctx.stroke();
+    }
+
+    // === 液体（筒内中下部）===
+    var liquidTop=gradTop+barrelH*.25;
+    var liquidBot=botY-50;
+    ctx.fillStyle='rgba(175,212,242,.4)';ctx.fillRect(cx-sw/2+4,liquidTop,sw-8,liquidBot-liquidTop);
+    // 弯月面
+    ctx.fillStyle='rgba(185,220,248,.14)';ctx.beginPath();ctx.ellipse(cx,liquidTop,sw/2-5,3,0,0,Math.PI);ctx.fill();
+
+    // 刻度数字放在筒身左侧，并在液体之后绘制，避免被液体和右侧标注遮挡。
+    ctx.fillStyle='rgba(210,225,238,.72)';ctx.font='7px sans-serif';ctx.textAlign='right';
+    for(var mi=0;mi<10;mi+=3){
+        var my=gradTop+mi*(barrelH-60)/9;
+        ctx.fillText((10-mi)+'mL',cx-sw/2-10,my+4);
+    }
+
+    // === 叶片圆片（漂浮于液面，显示代表性簇）===
+    var visibleDiscs=Math.min(8,30-op._distributed);
+    var remainDiscs=30-op._distributed;
+    for(var j=0;j<visibleDiscs;j++){
+        var lx=cx-sw/3+(j%4)*(sw/5)+Math.sin(Date.now()*.004+j*1.2)*3;
+        var ly=liquidTop+8+j*5;
+        ctx.save();ctx.translate(lx,ly);ctx.rotate(j*.6);
+        if(op.step===7&&op._selectedDisc){ctx.shadowColor='rgba(82,183,136,.8)';ctx.shadowBlur=8}
+        ctx.beginPath();ctx.arc(0,0,6,0,Math.PI*2);
+        var dg2=ctx.createRadialGradient(-1,-1,0,0,0,6);
+        dg2.addColorStop(0,rgba2(m.color,1.2));dg2.addColorStop(.6,rgba2(m.color,.8));dg2.addColorStop(1,rgba2(m.color,.45));
+        ctx.fillStyle=dg2;ctx.fill();
+        ctx.strokeStyle='rgba(20,50,15,.35)';ctx.lineWidth=.5;ctx.stroke();
+        ctx.fillStyle='rgba(180,230,160,.2)';ctx.beginPath();ctx.arc(-2,-2,1.5,0,Math.PI*2);ctx.fill();
+        ctx.shadowBlur=0;ctx.restore();
+    }
+    if(remainDiscs>8){
+        ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='9px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText('×'+remainDiscs+'片',cx,liquidTop-12);
+    }
+
+    // === 底部气泡（筒内底部，液体下方）===
+    // 裁剪到筒身内部，防止气泡溢出
+    ctx.save();
+    ctx.beginPath();rRect2Path(ctx,cx-sw/2+2,pistonY+16,sw-4,barrelH-44,8);ctx.clip();
+    var bubbleTop=liquidBot+6;
+    // 气泡随排出次数逐渐减少
+    var remainBubbles=op.airExpelled===0?5:op.airExpelled===1?3:op.airExpelled===2?1:0;
+    if(op.pushedDown)remainBubbles=0; // 推下瞬间全消失
+    if(remainBubbles>0)for(var b=0;b<remainBubbles;b++){
+        var bx3=cx-sw/4+(b%3)*sw/3.5;
+        var by3=bubbleTop+b*12;
+        ctx.fillStyle='rgba(210,235,255,'+(.28+b*.05)+')';
+        ctx.beginPath();ctx.arc(bx3,by3,4.5+b*.3,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(180,210,240,.4)';ctx.lineWidth=.5;ctx.stroke();
+        ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(bx3-1,by3-1.5,1.5,0,Math.PI*2);ctx.fill();
+    }
+    // 气体标签
+    ctx.fillStyle='rgba(225,240,248,.6)';ctx.font='7px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    if(op.airExpelled===0&&!op.pushedDown)ctx.fillText('气体（滞留空气）',cx,bubbleTop-12);
+    else if(op.airExpelled===3)ctx.fillText('空气已排尽 ✓',cx,bubbleTop-12);
+    else if(op.pushedDown)ctx.fillText('排出空气中…',cx,bubbleTop-12);
+    else ctx.fillText('剩余气体 '+(3-op.airExpelled)+'/3',cx,bubbleTop-12);
+    ctx.restore();
+ctx.shadowBlur=0;
+
+    // === 锥形嘴 + 气孔（筒底正下方）===
+    var tipTop=botY-24;
+    ctx.fillStyle='rgba(178,198,216,.5)';
+    ctx.beginPath();ctx.moveTo(cx-10,tipTop);ctx.lineTo(cx-3,tipTop+28);ctx.lineTo(cx+3,tipTop+28);ctx.lineTo(cx+10,tipTop);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(135,155,178,.5)';ctx.lineWidth=1.1;ctx.stroke();
+    // 气孔小口
+    ctx.fillStyle='rgba(35,40,50,.65)';ctx.beginPath();ctx.arc(cx,tipTop+30,3.5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(100,120,140,.5)';ctx.lineWidth=.7;ctx.stroke();
+    // 气孔标签（嘴尖下方）
+    ctx.fillStyle='rgba(200,225,240,.6)';ctx.font='8px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    ctx.fillText('气孔',cx,tipTop+54);
+
+    // === 右侧文字标注 ===
+    var annX=Math.min(cx+sw/2+18,W-180);
+    ctx.font='9px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='left';
+    ctx.fillStyle='rgba(180,215,200,.8)';
+    // 圆形小叶 → 指向液面圆片
+    var discRefY=liquidTop+20;
+    drawAnnLine(ctx,annX-4,discRefY,cx+sw/2-2,discRefY);ctx.fillText('圆形小叶',annX,discRefY-5);
+    // 清水 → 指向液体中部
+    var waterRefY=liquidTop+barrelH*.3;
+    drawAnnLine(ctx,annX-4,waterRefY,cx+sw/2-2,waterRefY);ctx.fillText('清水',annX,waterRefY-5);
+
+    // 显示按钮（仅步骤6，步骤7+隐藏）
+    var pb=document.getElementById('pumpBtns');
+    if(pb)pb.style.display=op.step===6?'flex':'none';
+    if(op.step===6){
+        var bd=document.getElementById('btnPushDown');
+        if(bd){bd.disabled=op.pushedDown||op.pumpCycles>=3;bd.style.opacity=bd.disabled?'.5':'1'}
+        var pu=document.getElementById('btnPullUp');
+        if(pu){pu.disabled=!op.pushedDown||op.pulledUp||op.pumpCycles>=3;pu.style.opacity=pu.disabled?'.5':'1'}
+    }
+}
+function drawAnnLine(ctx,x1,y1,x2,y2){ctx.strokeStyle='rgba(150,200,180,.2)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+
+// ===== 步骤 7+ 追加元素 =====
+
+// 分布烧杯（步骤 7+）
+function drawDistBeakers(ctx){
+    var W=op.CW,H=op.CH,m=MATS[curMat]||{color:'#3a9e5c'};
+    op._beakerRects=[];
+    for(var i=0;i<3;i++){
+        var bx=W*.66,by=H*(.16+i*.32),bw=26,bh=48;
+        var isTemp=ctrlVar==='temp'&&op.step>=8;
+        // 温度变量：水浴槽（烧杯底部下方）
+        if(isTemp){
+            var temps2=[10,25,40];
+            var wbw=38,wbh=30,wby=by+bh+6;
+            var sg=ctx.createLinearGradient(bx-wbw,wby-wbh,bx+wbw,wby-wbh);
+            sg.addColorStop(0,'#8a9598');sg.addColorStop(.3,'#c5cdd0');sg.addColorStop(.5,'#d8dfe2');sg.addColorStop(.7,'#c5cdd0');sg.addColorStop(1,'#7a8588');
+            ctx.fillStyle=sg;rRect2(ctx,bx-wbw,wby-wbh,wbw*2,wbh,4);
+            ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=.7;ctx.stroke();
+            ctx.fillStyle='rgba(140,205,230,.18)';ctx.fillRect(bx-wbw+4,wby-wbh+6,wbw*2-8,wbh-12);
+            ctx.fillStyle='rgba(0,0,0,.5)';rRect2(ctx,bx+14,wby-wbh-12,38,16,3);
+            ctx.fillStyle='#fff';ctx.font='bold 9px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+            ctx.fillText(temps2[i]+'°C',bx+33,wby-wbh+1);
+        }
+        // 烧杯
+        ctx.fillStyle='rgba(190,215,210,.1)';
+        ctx.beginPath();ctx.moveTo(bx-bw,by-bh);ctx.lineTo(bx-bw+3,by+bh);ctx.quadraticCurveTo(bx-bw,by+bh+3,bx-bw+4,by+bh+3);ctx.lineTo(bx+bw-4,by+bh+3);ctx.quadraticCurveTo(bx+bw,by+bh+3,bx+bw-3,by+bh);ctx.lineTo(bx+bw,by-bh);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(155,185,175,.5)';ctx.lineWidth=1;ctx.stroke();
+        ctx.fillStyle='rgba(165,215,178,.3)';ctx.fillRect(bx-bw+4,by+bh-38,bw*2-8,36);
+        ctx.strokeStyle='rgba(165,195,185,.5)';ctx.beginPath();ctx.ellipse(bx,by-bh,bw-3,4,0,0,Math.PI*2);ctx.stroke();
+        // 浓度标签（烧杯右上角，白字醒目）
+        var concs=ctrlVar==='co2'?['1%','2%','3%']:['1%','1%','1%'];
+        ctx.fillStyle='rgba(0,0,0,.45)';rRect2(ctx,bx+bw-12,by-bh-12,38,17,3);
+        ctx.fillStyle='#fff';ctx.font='bold 11px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText(concs[i],bx+bw+7,by-bh);
+        // 烧杯编号
+        ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='7px sans-serif';ctx.textAlign='center';
+        ctx.fillText('烧杯'+(i+1)+' ('+(op._beakerDiscs[i]||0)+'/10片)',bx,by+bh+24);
+        // 已放置圆片（沉底堆积，层次感）
+        var placed=op._beakerDiscs[i]||0;
+        var seed=i*173;
+        for(var j=0;j<placed;j++){
+            var ox=((seed+j*71)%100-50)/55*(bw-8);
+            var oy=((seed+j*37)%60)/60*10;
+            var dx=bx+ox,dy=by+bh-6+oy;
+            var sz=4+(j%3)*0.6;
+            var rot=(seed+j*13)%360*0.0174;
+            var depthAlpha=0.55+(oy/10)*0.3;
+            ctx.save();ctx.translate(dx,dy);ctx.rotate(rot);
+            ctx.fillStyle=rgba2(m.color,depthAlpha);ctx.beginPath();ctx.arc(0,0,sz,0,Math.PI*2);ctx.fill();
+            ctx.strokeStyle='rgba(20,50,15,'+(0.2+depthAlpha*0.2)+')';ctx.lineWidth=0.4;ctx.stroke();
+            ctx.restore();
+        }
+        // 选中圆片时高亮未满烧杯
+        if(op.step===7&&op._selectedDisc&&placed<10){
+            ctx.strokeStyle='rgba(82,183,136,.45)';ctx.lineWidth=2;ctx.setLineDash([4,4]);
+            ctx.beginPath();rRect2Path(ctx,bx-bw-4,by-bh-4,bw*2+8,bh*2+8,6);ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        op._beakerRects[i]={x:bx-bw-4,y:by-bh-4,w:bw*2+8,h:bh*2+8};
+    }
+    // 剩余圆片提示
+    var remain=30-op._distributed;
+    if(remain>0&&op.step===7){
+        ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        drawCenteredLines(ctx,['点击注射器 → 再点烧杯','每次10片，剩余 '+remain+' 片'],op.CW*.5,op.CH*.79,18);
+    }
+}
+
+// 三组水浴（步骤 8+，温度变量）— 烧杯自动浸入
+function drawWaterBaths(ctx){
+    if(!op._waterBaths)return;
+    op._waterBaths.forEach(function(wb,i){
+        var bx=wb.x,by=wb.y,bw=45,bh=36;
+        // 槽体不锈钢
+        var sg=ctx.createLinearGradient(bx-bw,by-bh,bx+bw,by-bh);
+        sg.addColorStop(0,'#8a9598');sg.addColorStop(.3,'#c5cdd0');sg.addColorStop(.5,'#d8dfe2');sg.addColorStop(.7,'#c5cdd0');sg.addColorStop(1,'#7a8588');
+        ctx.fillStyle=sg;rRect2(ctx,bx-bw,by-bh,bw*2,bh,5);
+        ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=.8;ctx.stroke();
+        // 水面波纹
+        ctx.fillStyle='rgba(140,205,230,.2)';ctx.fillRect(bx-bw+5,by-bh+8,bw*2-10,bh-14);
+        ctx.strokeStyle='rgba(180,220,240,.1)';ctx.lineWidth=.3;
+        for(var k=0;k<3;k++){ctx.beginPath();ctx.moveTo(bx-bw+10+k*20,by);ctx.quadraticCurveTo(bx-bw+20+k*20,by-2,bx-bw+28+k*20,by);ctx.stroke()}
+        // 烧杯浸在水中
+        ctx.fillStyle='rgba(200,220,215,.2)';
+        ctx.beginPath();ctx.moveTo(bx-12,by-bh+8);ctx.lineTo(bx-10,by+bh-10);ctx.quadraticCurveTo(bx-12,by+bh-6,bx-8,by+bh-6);ctx.lineTo(bx+8,by+bh-6);ctx.quadraticCurveTo(bx+12,by+bh-6,bx+10,by+bh-10);ctx.lineTo(bx+12,by-bh+8);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(180,200,190,.4)';ctx.lineWidth=.8;ctx.stroke();
+        // 杯中溶液
+        ctx.fillStyle='rgba(165,215,178,.25)';ctx.fillRect(bx-9,by+bh-22,18,14);
+        // 圆片沉底
+        var m=MATS[curMat]||{color:'#3a9e5c'};
+        for(var j=0;j<5;j++){ctx.fillStyle=m.color;ctx.beginPath();ctx.arc(bx-6+j*4,by+bh-7+j*.5,3,0,Math.PI*2);ctx.fill()}
+        // 温度标签
+        ctx.fillStyle='rgba(0,0,0,.5)';rRect2(ctx,bx+bw-22,by-bh-14,40,16,3);
+        ctx.fillStyle='#fff';ctx.font='bold 10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText(wb.temp+'°C',bx+bw-2,by-bh-1);
+    });
+}
+
+// 三组台灯（步骤 8+）— 竖直排列，每灯对一行烧杯
+function drawLampOnBench(ctx){
+    if(!op.lamps||!op.lamps.length)return;
+    op.lamps.forEach(function(l,i){
+        var lx=l.x,ly=l.y;
+        var beakerCX=op.CW*.66,beakerCY=op.CH*(.16+i*.32);
+        var distCm=Math.round((beakerCX-lx)/8);
+        if(distCm<5)distCm=5;if(distCm>80)distCm=80;
+        op._lampDists[i]=distCm;
+        var intensity=Math.min(1,40/distCm);
+        // 光锥指向同行烧杯
+        var cg=ctx.createLinearGradient(lx,0,beakerCX,0);
+        cg.addColorStop(0,'rgba(255,250,220,'+(.22*intensity)+')');
+        cg.addColorStop(.4,'rgba(255,245,200,'+(.1*intensity)+')');
+        cg.addColorStop(1,'rgba(255,230,150,0)');
+        ctx.fillStyle=cg;
+        ctx.beginPath();ctx.moveTo(lx+12,ly-10);ctx.lineTo(beakerCX-30,beakerCY-25);ctx.lineTo(beakerCX-30,beakerCY+25);ctx.closePath();ctx.fill();
+        // 底座阴影
+        ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.ellipse(lx,ly+22,14,3,0,0,Math.PI*2);ctx.fill();
+        // 底座
+        var bg1=ctx.createLinearGradient(lx-14,ly+18,lx+14,ly+18);
+        bg1.addColorStop(0,'#3a4a5a');bg1.addColorStop(.5,'#556678');bg1.addColorStop(1,'#3a4a5a');
+        ctx.fillStyle=bg1;rRect2(ctx,lx-14,ly+18,28,8,2);
+        // 支柱
+        ctx.fillStyle='#5a6b7d';ctx.fillRect(lx-2,ly-10,4,30);
+        ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(lx-1,ly-8,1.5,26);
+        // 灯头
+        var bg3=ctx.createLinearGradient(lx-14,ly-28,lx+14,ly-28);
+        bg3.addColorStop(0,'#4a5565');bg3.addColorStop(.5,'#6b7a8e');bg3.addColorStop(1,'#4a5565');
+        ctx.fillStyle=bg3;
+        ctx.beginPath();ctx.moveTo(lx-14,ly-10);ctx.lineTo(lx-10,ly-28);ctx.lineTo(lx+10,ly-28);ctx.lineTo(lx+14,ly-10);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=.5;ctx.stroke();
+        ctx.fillStyle='#ffeedd';rRect2(ctx,lx-7,ly-32,14,5,2);
+        // 标签
+        ctx.fillStyle='rgba(200,220,230,.6)';ctx.font='7px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText('台灯'+(i+1),lx,ly+42);
+        ctx.fillStyle='rgba(82,183,136,.7)';ctx.font='bold 10px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillText(distCm+'cm  ≈ '+Math.round(30000/distCm)+' lux',lx,ly+58);
+    });
+}
+
+// 三组米尺（步骤 9+）— 灯与杯之间
+function drawRulerOnBench(ctx){
+    if(!op.rulers||!op.rulers.length||!op.lamps)return;
+    for(var i=0;i<3;i++){
+        var lx=op.lamps[i].x,beakerCX=op.CW*.66,by=op.CH*(.16+i*.32);
+        var rx=(lx+beakerCX)/2,ry=by+16;
+        var rulerW=beakerCX-lx-60;if(rulerW<40)rulerW=40;
+        ctx.fillStyle='rgba(0,0,0,.06)';ctx.beginPath();ctx.ellipse(rx,ry+5,rulerW/2,2.5,0,0,Math.PI*2);ctx.fill();
+        var rg2=ctx.createLinearGradient(rx-rulerW/2,ry-5,rx+rulerW/2,ry-5);
+        rg2.addColorStop(0,'#e8dcc8');rg2.addColorStop(.3,'#f8f0e0');rg2.addColorStop(.5,'#fcf8f0');rg2.addColorStop(.7,'#f8f0e0');rg2.addColorStop(1,'#d8ccb8');
+        ctx.fillStyle=rg2;rRect2(ctx,rx-rulerW/2,ry-5,rulerW,10,2);
+        ctx.strokeStyle='rgba(150,130,100,.4)';ctx.lineWidth=.5;ctx.stroke();
+        var distCm=op._lampDists[i],stepPx=rulerW/Math.max(1,distCm/5);
+        for(var k=0;k<=distCm/5;k++){
+            var mx2=rx-rulerW/2+k*stepPx;if(mx2>rx+rulerW/2)break;
+            ctx.fillStyle=k%2===0?'#993333':'#666';
+            ctx.fillRect(mx2,ry-4,1,k%2===0?6:3);
+            if(k%2===0){ctx.fillStyle='#883333';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText(k*5+'cm',mx2,ry+10)}
+        }
+    }
+}
+
+function drawCompleteMsg(ctx){
+    ctx.fillStyle='rgba(82,183,136,.15)';rRect2(ctx,op.CW*.2,op.CH*.7,op.CW*.6,op.CH*.18,10);
+    ctx.fillStyle='rgba(180,220,200,.8)';ctx.font='12px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    ctx.fillText('实验准备完成！可添加实验组开始实验',op.CW*.5,op.CH*.8);
+}
+
+// 圆片分配点击逻辑
+function tryDistributeDisc(mx,my){
+    if(op.step!==7)return;
+    // 点击注射器区域选中一批圆片
+    var sx=op.CW*.36,sy=op.CH*.44;
+    if(Math.abs(mx-sx)<60&&Math.abs(my-sy)<150){
+        if(op._distributed<30){op._selectedDisc=!op._selectedDisc;renderOpCvs()}
+        return;
+    }
+    // 点击烧杯 — 一次放入10片
+    if(op._selectedDisc&&op._beakerRects){
+        for(var i=0;i<3;i++){
+            var r=op._beakerRects[i];if(!r)continue;
+            if(mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h){
+                op._beakerDiscs=op._beakerDiscs||[0,0,0];
+                var perBeaker=10;
+                if(op._beakerDiscs[i]===0&&op._distributed<30){
+                    op._beakerDiscs[i]=perBeaker;op._distributed+=perBeaker;op._selectedDisc=false;
+                    if(op._distributed>=30){refreshEquipBar()}
+                    updateEquipHint();renderOpCvs();
+                }
+            }
+        }
+    }
+}
+
+// 步8+拖动台灯（仅光强变量可拖拽）
+function tryDragLamp(mx,my,down){
+    if(!down||op.step<8||!op.lamps||ctrlVar!=='lux')return;
+    for(var i=0;i<op.lamps.length;i++){
+        var l=op.lamps[i];
+        if(Math.abs(mx-l.x)<35&&Math.abs(my-l.y)<50){
+            op.dragTarget='lamp';op._dragLampIdx=i;op.dragOX=mx-l.x;return;
+        }
+    }
+}
+
+// 3个 NaHCO₃ 烧杯（旧版，保留兼容）
+function drawNaHCO3Beakers(ctx){
+    var W=op.CW,H=op.CH;
+    for(var i=0;i<3;i++){
+        var bx=W*.22+i*W*.28,by=H*.42,bw=38,bh=62;
+        // 阴影
+        ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(bx,by+bh+2,bw-3,bh*.05,0,0,Math.PI*2);ctx.fill();
+        // 杯身
+        ctx.fillStyle='rgba(190,215,210,.1)';
+        ctx.beginPath();ctx.moveTo(bx-bw,by-bh);ctx.lineTo(bx-bw+3,by+bh);ctx.quadraticCurveTo(bx-bw,by+bh+4,bx-bw+5,by+bh+4);ctx.lineTo(bx+bw-5,by+bh+4);ctx.quadraticCurveTo(bx+bw,by+bh+4,bx+bw-3,by+bh);ctx.lineTo(bx+bw,by-bh);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(155,185,175,.5)';ctx.lineWidth=1.2;ctx.stroke();
+        // 玻璃高光
+        ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(bx-bw+4,by-bh+5,2.5,bh-10);
+        // 杯口
+        ctx.strokeStyle='rgba(165,195,185,.55)';ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.ellipse(bx,by-bh,bw-3,4.5,0,0,Math.PI*2);ctx.stroke();
+        // NaHCO₃ 溶液 — 淡绿色
+        ctx.fillStyle='rgba(165,215,178,.35)';ctx.fillRect(bx-bw+5,by+bh-48,bw*2-10,46);
+        ctx.fillStyle='rgba(175,225,185,.12)';ctx.beginPath();ctx.ellipse(bx,by+bh-48,bw-7,2,0,0,Math.PI);ctx.fill();
+        // 浓度标签（烧杯右上角，白字醒目标注）
+        var concs=ctrlVar==='co2'?['1%','2%','3%']:['1%','1%','1%'];
+        ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(bx+bw-10,by-bh-10,40,16);
+        ctx.fillStyle='#fff';ctx.font='bold 10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText(concs[i],bx+bw+10,by-bh+2);
+        // 烧杯编号
+        ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='8px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText('烧杯'+(i+1),bx,by+bh+16);
+        // 已放置的圆片 — 沉底
+        for(var j=0;j<op.discsPlaced[i];j++){
+            var m=MATS[curMat]||{color:'#3a9e5c'};
+            ctx.fillStyle=m.color;ctx.beginPath();ctx.arc(bx-8+j*12,by+bh-4+j*3,7,0,Math.PI*2);ctx.fill();
+            ctx.strokeStyle='rgba(20,50,15,.3)';ctx.lineWidth=.5;ctx.stroke();
+        }
+        // 未完成的提示
+        if(op.step===7){
+            ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='8px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+            ctx.fillText('拖入 '+(3-op.discsPlaced[i])+' 片',bx,by+bh+30);
+        }
+    }
+}
+
+// 缓动函数
+function lerp(a,b,t){return a+(b-a)*t}
+
+// 鼠标事件
+function opMouseDown(e){
+    if(!op.ctx)return;
+    var rect=document.getElementById('opCvs').getBoundingClientRect();
+    var mx=e.clientX-rect.left,my=e.clientY-rect.top;
+
+    // 定量模式：点击植物入瓶 / 点击烧杯倒入瓶
+    if(expType==='quantitative'){
+        // 校验条件匹配
+        if(measureType==='resp'&&condType!=='dark'){toast('⚠️ 呼吸速率需在黑暗条件下测量');return}
+        if(measureType==='net'&&condType!=='light'){toast('⚠️ 净光合速率需在光照条件下测量');return}
+        // 点击植物 → 放入广口瓶
+        if(!_qop.flags.plantInBottle){
+            var pcx=op.leafCX||op.CW*.14, pcy=(op.leafCY||op.CH*.58)-55;
+            if(Math.abs(mx-pcx-8)<45&&Math.abs(my-pcy)<45){
+                _qop.flags.plantInBottle=true;toast('植物已放入广口瓶');
+                updateEquipHint();drawEquipCvs();initQuantOpCvs();
+                return;
+            }
+        }
+        // 点击烧杯 → 将烧杯放入广口瓶内（不要求植物先入瓶）
+        if(_qop.flags.solutionInBeaker){
+            var bkx=(_qop.bottleX||op.CW*.52)-160, bky=(_qop.bottleY||op.CH*.55)-5;
+            if(Math.abs(mx-bkx)<38&&Math.abs(my-bky)<50){
+                _qop.flags.solutionInBeaker=false;_qop.flags.beakerOnBench=false;
+                _qop.flags.beakerInBottle=true;
+                _qop._solutionInBottle=_qop._solution;toast('烧杯已放入广口瓶');
+                updateEquipHint();drawEquipCvs();initQuantOpCvs();
+                return;
+            }
+        }
+        // 点击瓶塞 → 塞入广口瓶
+        if(_qop.flags.tubeConnected&&!_qop.flags.stopperSealed){
+            var bx3=_qop.bottleX||op.CW*.52, by3=_qop.bottleY||op.CH*.55;
+            var rimW3=(_qop.bottleW||130)*.82;
+            var scx3=bx3+rimW3*1.6, scy3=by3-(_qop.bottleH||180)*.56-10;
+            if(Math.abs(mx-scx3)<rimW3*.6&&Math.abs(my-scy3)<30){
+                _qop.flags.stopperSealed=true;
+                updateEquipHint();drawEquipCvs();initQuantOpCvs();
+                toast('瓶塞已塞入广口瓶，实验装置就绪');
+                return;
+            }
+        }
+        return;
+    }
+
+    if(op.step===1&&op.activeTool==='punch'){
+        if(Math.abs(mx-op.leafCX)<op.leafW*.6&&Math.abs(my-op.leafCY)<op.leafH*.5){
+            punchLeaf(mx,my);
+        }
+        return;
+    }
+    if(op.step===3&&op.activeTool==='syringe'&&op.discs.length&&!op.discs[0].inSyringe){
+        // 计算圆片中心区域，点击附近即可拖拽整组
+        var csumX=0,csumY=0;
+        op.discs.forEach(function(d){csumX+=d.x;csumY+=d.y});
+        var cavgX=csumX/op.discs.length,cavgY=csumY/op.discs.length;
+        if(Math.abs(mx-cavgX)<50&&Math.abs(my-cavgY)<40){
+            op.dragTarget='discs';op.dragOX=mx;op.dragOY=my;
+            op._discBasePositions=op.discs.map(function(d){return{x:d.x,y:d.y}});
+        }
+        return;
+    }
+    if(op.step===5&&op.activeTool==='beaker'){
+        if(Math.abs(mx-op.syringeX)<50&&Math.abs(my-op.syringeY)<90){
+            op.dragTarget='syringe';op.dragOX=mx-op.syringeX;op.dragOY=my-op.syringeY;
+        }
+        return;
+    }
+    if(op.step===7){
+        tryDistributeDisc(mx,my);
+        return;
+    }
+    if(op.step>=8&&op.lamps&&op.lamps.length){
+        tryDragLamp(mx,my,true);
+        if(op.dragTarget==='lamp')return;
+    }
+}
+
+function opMouseMove(e){
+    if(!op.ctx)return;
+    var rect=document.getElementById('opCvs').getBoundingClientRect();
+    var mx=e.clientX-rect.left,my=e.clientY-rect.top;
+    op.mouseX=mx;op.mouseY=my;
+    if(!op.dragTarget)return;
+
+    if(op.dragTarget==='syringe'){
+        var tx=mx-op.dragOX,ty=my-op.dragOY;
+        op.syringeX=lerp(op.syringeX,tx,.35);op.syringeY=lerp(op.syringeY,ty,.35);
+        if(Math.abs(op.syringeX-op.beakerX)<45&&Math.abs(op.syringeY-op.beakerY)<45&&!op._dipPhase){
+            op.syringeX=op.beakerX;op.syringeY=op.beakerY-15;
+            op._dipPhase=1;op._dipStart=Date.now();op._dipY=0;
+            op.dragTarget=null;
+            document.getElementById('opWrap').style.cursor='default';
+            updateEquipHint();
+        }
+    }
+    if(op.dragTarget==='lamp'){
+        var li=op._dragLampIdx||0;
+        op.lamps[li].x=Math.max(op.CW*.66-640,Math.min(op.CW*.60,mx-op.dragOX));
+        renderOpCvs();
+    }
+    if(op.dragTarget==='discToBeaker'){
+        op._dragMX=mx;op._dragMY=my;
+    }
+    if(op.dragTarget==='discs'){
+        var ddx=mx-op.dragOX,ddy=my-op.dragOY;
+        op.discs.forEach(function(d,i){
+            var bp=op._discBasePositions[i];
+            d.x=mx+(bp.x-op.dragOX);
+            d.y=my+(bp.y-op.dragOY);
+        });
+        // 靠近注射器时显示引力提示
+        var dist=Math.hypot(mx-op.syringeX,my-(op.syringeY-55));
+        op._discNearSyringe=dist<70;
+    }
+}
+
+function opMouseUp(e){
+    var rect=document.getElementById('opCvs').getBoundingClientRect();
+    var mx=e.clientX-rect.left,my=e.clientY-rect.top;
+
+    if(op.dragTarget==='lamp'){
+        var li=op._dragLampIdx||0;
+        op.lamps[li].x=Math.max(op.CW*.66-640,Math.min(op.CW*.60,mx-op.dragOX));
+        op.dragTarget=null;renderOpCvs();return;
+    }
+    if(op.dragTarget==='discs'){
+        if(Math.abs(mx-op.syringeX)<55&&Math.abs(my-op.syringeY)<100){
+            // 吸入注射器 — 保存当前位置作动画起点
+            op.discs.forEach(function(d,i){
+                d._cx=d.x;d._cy=d.y;
+                d.inSyringe=true;d._sinkDelay=Date.now()+i*80;
+            });
+            op.step=4;updateEquipHint();drawEquipCvs();
+        }else{
+            // 弹回原位
+            op.discs.forEach(function(d,i){
+                var bp=op._discBasePositions[i];
+                d.tx=bp.x;d.ty=bp.y;d._anim=Date.now()+i*30;
+            });
+        }
+    }
+    if(op.dragTarget==='discToBeaker'){
+        var W=op.CW,H=op.CH;
+        for(var i=0;i<3;i++){
+            var bx=W*.22+i*W*.28,by=H*.42,bw=38,bh=62;
+            if(Math.abs(mx-bx)<bw+5&&Math.abs(my-by)<bh+10){
+                if(op.discsPlaced[i]<3){op.discsPlaced[i]++}
+                var total=op.discsPlaced[0]+op.discsPlaced[1]+op.discsPlaced[2];
+                if(total>=8){op.step=8;updateEquipHint()}
+            }
+        }
+    }
+    op.dragTarget=null;
+}
+
+function punchLeaf(mx,my){
+    op.discs=[];
+    var targetPositions=[];
+    var totalDiscs=30;
+    for(var i=0;i<totalDiscs;i++){
+        var col=i%6,row=Math.floor(i/6);
+        var tx=mx-36+col*14,ty=my-24+row*14;
+        op.discs.push({
+            x:mx,y:my,
+            tx:tx,ty:ty,
+            rot:Math.random()*6.28,
+            inSyringe:false,_anim:Date.now()+i*20
+        });
+    }
+    op._discAnimDone=false;op._discAnimStart=Date.now();
+    op.step=2;op.activeTool=null;
+    document.getElementById('opWrap').style.cursor='default';
+    updateEquipHint();drawEquipCvs();
+}
+
+// 自定义光标绘制（打孔器选中时）
+function drawCustomCursor(ctx){
+    if(op.activeTool!=='punch'||!op.mouseX)return;
+    var mx=op.mouseX,my=op.mouseY;
+    ctx.globalAlpha=.7;
+    // 打孔器简化图形跟随鼠标
+    ctx.fillStyle='#8899aa';ctx.fillRect(mx-3,my-18,6,20);
+    ctx.fillStyle='#b8a060';ctx.fillRect(mx-14,my-22,28,6);
+    ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=.8;ctx.strokeRect(mx-14,my-22,28,6);
+    ctx.fillStyle='rgba(82,183,136,.25)';ctx.beginPath();ctx.arc(mx,my+12,10,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+    // 提示
+    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='9px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='left';
+    ctx.fillText('点击叶片打孔',mx+14,my-12);
+}
+
+// 拖拽反馈 — 高亮目标区域
+function drawDragFeedback(ctx){
+    if(!op.mouseX)return;
+    if(op._discNearSyringe&&op.dragTarget==='discs'){
+        // 圆片靠近注射器 — 高亮注射器表示可放入
+        var pulse=.35+.1*Math.sin(Date.now()*.006);
+        ctx.strokeStyle='rgba(82,183,136,'+pulse+')';ctx.lineWidth=2.5;ctx.setLineDash([4,4]);
+        ctx.beginPath();rRect2Path(ctx,op.syringeX-28,op.syringeY-135,56,150,10);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle='rgba(255,255,255,.4)';ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.fillText('松手放入注射器',op.syringeX,op.syringeY-154);
+    }
+}
+
+// 活塞操作
+var _pumpClickedThisCycle=0;
+function pumpDown(){
+    if(op.pushedDown)return;
+    if(_pumpClickedThisCycle===1){toast('操作失败！请先排出空气（活塞向下），再抽气（活塞向上）');return}
+    op.pushedDown=true;op.pulledUp=false;_pumpClickedThisCycle=1;
+    // 每次只排一部分空气（1/3）
+    document.getElementById('pumpMsg').innerHTML='<span style="color:var(--acc)">✅ 已排出滞留空气，请点击「活塞向上」抽气</span>';
+    renderOpCvs();
+}
+function pumpUp(){
+    if(!op.pushedDown){toast('操作失败！请先排出注射器内的滞留空气（活塞向下），再抽取叶片气体（活塞向上）');return}
+    if(op.pulledUp)return;
+    op.pulledUp=true;op.pushedDown=false;_pumpClickedThisCycle=0;
+op.pumpCycles++;op.airExpelled=Math.min(3,op.airExpelled+1);
+    if(op.pumpCycles<3){
+        document.getElementById('pumpMsg').innerHTML='<span style="color:var(--acc)">✅ 操作正确！已完成 '+op.pumpCycles+'/3 次，请继续重复</span>';
+    }else{
+        document.getElementById('pumpMsg').innerHTML='<span style="color:var(--acc)">✅ 抽气完成（3次）！</span>';
+        document.getElementById('btnPushDown').disabled=true;
+        document.getElementById('btnPullUp').disabled=true;
+        // 过渡到圆片分配
+        setTimeout(function(){
+            document.getElementById('pumpBtns').style.display='none';
+            op.step=7;op.activeTool=null;
+            refreshEquipBar();updateEquipHint();renderOpCvs();
+        },1200);
+    }
+    renderOpCvs();
+}
+
+// 操作台动画循环
+var _opAnim=0;
+function opLoop(ts){
+    if(!document.getElementById('opCvs')){requestAnimationFrame(opLoop);return}
+    if(Date.now()-_opAnim>50){_opAnim=Date.now();renderOpCvs()}
+    requestAnimationFrame(opLoop);
+}
+requestAnimationFrame(opLoop);
+
+// 绑定事件
+document.addEventListener('DOMContentLoaded',function(){
+    var cvs=document.getElementById('opCvs');
+    if(cvs){
+        cvs.addEventListener('mousedown',opMouseDown);
+        window.addEventListener('mousemove',opMouseMove);
+        window.addEventListener('mouseup',opMouseUp);
+    }
+    var ecvs=document.getElementById('equipCvs');
+    if(ecvs){ecvs.addEventListener('click',equipCvsClick)}
+});
+
+/* ========== RATE (μmol O₂ m⁻² s⁻¹) ========== */
+var DISC_AREA=8*Math.PI*0.005*0.005; // 8片×π×(0.5cm)² = 6.28e-4 m²
+var MOL_VOL=0.0224; // 1 μmol O₂ = 0.0224 mL (STP)
+var TIME_ACCEL=60; // 1模拟秒 = 60真实秒 (1分钟)
+// 总(实际)光合速率 — 只与光照、温度、CO₂、光质有关
+function grossRate(g){
+    var m=MATS[g.mat];
+    var wf=(g.water/(g.water+20))/(70/90); // normalized: 1.0 at water=70
+    var mf=((g.mineral+5)/(g.mineral+20))/(55/70); // normalized: 1.0 at mineral=50
+    var r=15*m.rate*(g.lux/(g.lux+2000))*Math.exp(-Math.pow(g.temp-30,2)/288)*(g.co2/(g.co2+5))*(CEFF[g.lc]||1)*wf*mf;
+    if(g.temp<=2||g.temp>=48)r=0;
+    if(g.water<=0)r=0;
+    return Math.max(0,r);
+}
+// 呼吸速率 — 与温度有关(Q10≈2)，与光照无关，始终消耗O₂
+function respRate(g){
+    var m=MATS[g.mat];
+    var base=2.0*(m.resp||m.rate); // 基础呼吸(25°C) μmol O₂/m²/s
+    if(g.temp<=2||g.temp>=48)return 0;
+    return base*Math.pow(2,(g.temp-25)/10); // Q10模型
+}
+// 表观(净)光合速率 = 总光合 - 呼吸；可为负值(暗处消耗O₂)
+function calcRate(g){
+    return grossRate(g)-respRate(g);
+}
+// 真实时间格式 (gTime模拟秒 × TIME_ACCEL = 真实秒)
+function fmtRealTime(gt){var rs=gt*TIME_ACCEL,m=Math.floor(rs/60),s=rs%60;return m+'分'+s+'秒'}
+
+function rl(r){if(r>=8)return'vigorous';if(r>=4)return'active';if(r>=1.5)return'moderate';if(r>0)return'weak';if(r>-0.5)return'none';return'neg'}
+const DLBL={vigorous:'叶圆片迅速全部上浮',active:'多数叶圆片上浮',moderate:'少量叶圆片缓慢上浮',weak:'极少叶圆片上浮',none:'叶圆片均沉于底部',neg:'叶圆片沉底，溶液变浑'};
+function psl(lv,t){if(t>=45)return'高温胁迫，叶片萎蔫';if(t<=3)return'低温抑制，叶片暗沉';if(lv==='vigorous'||lv==='active')return'叶色鲜绿，舒展正常';if(lv==='moderate')return'叶色正常，略显平淡';if(lv==='weak')return'叶色偏暗，活力较低';if(lv==='neg')return'叶色暗沉，呼吸消耗明显';return'叶色暗淡，无明显活力'}
+const OVL={vigorous:'光合作用非常旺盛',active:'光合作用较为活跃',moderate:'光合作用中等强度',weak:'光合作用十分微弱',none:'光合≈呼吸，处于补偿点附近',neg:'呼吸作用 > 光合作用，净消耗O₂'};
+function o2l(o){if(o>=0.3)return'产氧充沛';if(o>=0.15)return'产氧较多';if(o>=0.05)return'产氧适中';if(o>=0.01)return'产氧微量';if(o>=0)return'几乎未产氧';return'O₂被消耗(净负值)'}
+function dotCls(lv){return(lv==='vigorous'||lv==='active')?'high':lv==='moderate'?'mid':'low'}
+function tagCls(lv){return(lv==='vigorous'||lv==='active')?'p-good':lv==='moderate'?'p-mid':'p-bad'}
+function riseInfo(g){
+    var risen=g.discs.filter(function(d){return d.risen&&d.risenAt>0});
+    var total=g.discs.length;
+    if(!risen.length)return{first:'-',avg:'-',count:'0/'+total,txt:'尚未上浮'};
+    var times=risen.map(function(d){return d.risenAt});
+    var mn=Math.min.apply(null,times),avg=Math.round(times.reduce(function(a,b){return a+b},0)/times.length);
+    var mnR=fmtRealTime(mn),avgR=fmtRealTime(avg);
+    return{first:mnR,avg:avgR,count:risen.length+'/'+total,txt:'首片 '+mnR+'，均值 '+avgR+'（'+risen.length+'/'+total+'）'};
+}
+
+/* ========== MATERIAL ========== */
+function pickMat(b){
+    document.querySelectorAll('#matRow .mat-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');curMat=b.dataset.mat;
+    if(ctrlVar!=='mat'){
+        groups.forEach(function(g){
+            g.mat=curMat;var oc=document.getElementById('gc-'+g.id);
+            if(oc)oc.querySelector('.group-tag').textContent=getMatName(curMat);
+        });
+        updTable();renderChart();
+    }
+    initEquipBar();
+}
+function getMatName(key){var m=MATS[key];return m?m.name:key}
+
+// 动态添加新材料按钮到 UI
+function addMatButton(key, m){
+    var row=document.getElementById('matRow');
+    var btn=document.createElement('button');
+    btn.className='mat-btn';btn.dataset.mat=key;
+    btn.setAttribute('onclick','pickMat(this)');
+    btn.innerHTML='<span class="ico">🌱</span>'+m.name;
+    row.appendChild(btn);
+}
+
+// 添加自定义材料（LLM 查询成功后调用）
+function addCustomMaterial(name, params){
+    var key='cust_'+Date.now();
+    MATS[key]={name:name,rate:params.rate,resp:params.resp,color:params.color,disc:params.disc!==false};
+    addMatButton(key, MATS[key]);
+    saveCustomMaterials();
+    // 自动选中
+    curMat=key;
+    document.querySelectorAll('#matRow .mat-btn').forEach(function(x){x.classList.remove('active')});
+    var btns=document.querySelectorAll('#matRow .mat-btn');
+    var last=btns[btns.length-1];if(last)last.classList.add('active');
+}
+
+// 输入框添加新材料（调用 LLM）
+function addNewMaterial(){
+    var input=document.getElementById('newMatInput');
+    var name=input.value.trim();
+    if(!name){toast('请输入植物名称');return}
+    var btn=document.getElementById('btnAddMat');
+    var loading=document.getElementById('matLoading');
+    btn.disabled=true;loading.style.display='inline';
+    LLM.queryPlantParams(name, API_KEY).then(function(params){
+        addCustomMaterial(name, params);
+        input.value='';
+        toast('已添加「'+name+'」（rate='+params.rate+' resp='+params.resp+'）');
+    }).catch(function(err){
+        toast('查询失败：'+err.message+'，将使用默认参数添加');
+        addCustomMaterial(name, {rate:0.8, resp:0.8, color:'#5aad4e', disc:true});
+        input.value='';
+    }).then(function(){
+        btn.disabled=false;loading.style.display='none';
+    });
+}
+
+// 自定义材料持久化
+function loadCustomMaterials(){
+    try{
+        var raw=localStorage.getItem('custom_mats');
+        if(raw){
+            var list=JSON.parse(raw);
+            list.forEach(function(item){
+                if(!MATS[item.key]){
+                    MATS[item.key]=item.data;
+                    addMatButton(item.key, item.data);
+                }
+            });
+        }
+    }catch(e){}
+}
+function saveCustomMaterials(){
+    var list=[];
+    Object.keys(MATS).forEach(function(k){
+        if(k.indexOf('cust_')===0){
+            list.push({key:k, data:MATS[k]});
+        }
+    });
+    try{localStorage.setItem('custom_mats', JSON.stringify(list))}catch(e){}
+}
+
+// 页面加载时初始化自定义材料
+function initMaterials(){
+    loadCustomMaterials();
+}
+
+/* ========== GROUPS ========== */
+function addGroup(){
+    if(groups.length>=6)return; gid++;
+    var g;
+    var defLux=(expType==='quantitative'&&condType==='dark')?0:5000;
+    if(groups.length===0){
+        g={id:gid,mat:curMat,lux:defLux,temp:25,co2:CO2_DEFAULT,water:70,mineral:50,lc:'white',bubbles:[],discs:[],frame:0,o2:0,o2h:[],color:GCOL[(gid-1)%6]};
+    }else{
+        var g0=groups[0];
+        g={id:gid,mat:ctrlVar==='mat'?curMat:g0.mat,lux:g0.lux,temp:g0.temp,co2:g0.co2,water:g0.water,mineral:g0.mineral,lc:g0.lc,bubbles:[],discs:[],frame:0,o2:0,o2h:[],color:GCOL[(gid-1)%6]};
+    }
+    const card=document.createElement('div');card.className='group-card';card.id='gc-'+g.id;
+    card.innerHTML=groupHTML(g);
+    document.getElementById('groupsBox').appendChild(card);
+    var nh=document.getElementById('noHint');if(nh)nh.remove();
+    const cvs=card.querySelector('canvas'),dpr=devicePixelRatio||1;
+    cvs.width=328*dpr;cvs.height=270*dpr;
+    const ctx=cvs.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    g.cvs=cvs;g.ctx=ctx;g.el=card;
+    g.discs=[];for(let i=0;i<8;i++)g.discs.push({x:100+(Math.random()-.5)*60,y:195+Math.random()*10,tY:200,r:10+Math.random()*3,rot:Math.random()*6.28,acc:0,risen:false,risenAt:0,ph:Math.random()*6.28,thr:1.0+Math.random()*1.2});
+    groups.push(g);bindGE(g,card);updTable();renderChart();
+    if(expType==='quantitative')autoDetectVar();
+}
+function autoDetectVar(){
+    if(groups.length<2)return;
+    var fields=['lux','co2','temp','water','mineral','lc'];
+    var map={lux:'cvLux',co2:'cvCo2',temp:'cvTmp',water:'cvWater',mineral:'cvMineral',lc:'cvLc'};
+    var changed=false;
+    for(var i=0;i<fields.length;i++){
+        var f=fields[i],v0=groups[0][f];
+        var varied=groups.some(function(g){return g[f]!==v0});
+        if(varied){
+            if(curChart!==map[f]){curChart=map[f];changed=true;}
+            break;
+        }
+    }
+    if(changed||groups.length>=2){updChartTabs();renderChart();}
+}
+function groupHTML(g){const m=MATS[g.mat];return`
+<div class="group-head"><span class="group-label" style="color:${g.color}">实验组 ${g.id}</span><span class="group-tag">${m.name}</span><button class="remove-btn" onclick="rmGroup(${g.id})">✕</button></div>
+<div class="g-slider"><div class="g-row"><span class="g-lbl">🔆 光照强度</span><span class="g-val gv-lux">${g.lux} lux</span></div><input type="range" min="0" max="15000" value="${g.lux}" step="100" data-f="lux"></div>
+<div class="g-slider"><div class="g-row"><span class="g-lbl">🌡️ 温度</span><span class="g-val gv-temp">${g.temp} °C</span></div><input type="range" min="0" max="50" value="${g.temp}" data-f="temp"></div>
+<div class="g-slider"><div class="g-row"><span class="g-lbl">🫧 CO₂ 浓度</span><span class="g-val gv-co2">${(g.co2/100).toFixed(2)}%</span></div><input type="range" min="0" max="${CO2_MAX}" value="${g.co2}" step="10" data-f="co2"></div>
+<div class="g-slider"><div class="g-row"><span class="g-lbl">💧 水分供给</span><span class="g-val gv-water">${g.water}%</span></div><input type="range" min="0" max="100" value="${g.water}" data-f="water"></div>
+<div class="g-slider"><div class="g-row"><span class="g-lbl">🧪 无机盐浓度</span><span class="g-val gv-mineral">${g.mineral}%</span></div><input type="range" min="0" max="100" value="${g.mineral}" data-f="mineral"></div>
+<div class="g-slider"><div class="g-row"><span class="g-lbl">🌈 光质</span><span class="g-val gv-lc">${CNAME[g.lc]}</span></div>
+<div class="g-colors">${Object.keys(CHEX).map(c=>`<div class="g-cbtn${c==='white'?' active':''}" data-c="${c}" style="background:${CHEX[c]}" title="${CNAME[c]}"></div>`).join('')}</div></div>
+<div class="group-canvas-wrap"><canvas></canvas></div>
+`}
+
+function bindGE(g,card){
+    var isFirst=(groups.indexOf(g)===0);
+    // 定量+黑暗模式下禁用光照滑块
+    if(expType==='quantitative'&&condType==='dark'){
+        card.querySelectorAll('input[type=range]').forEach(function(inp){
+            if(inp.dataset.f==='lux'){inp.disabled=true;inp.style.opacity='.35';inp.style.pointerEvents='none';inp.value=0}
+        });
+    }
+    // 禁用非探究变量的滑块（非第一组，仅定性模式）
+    if(expType==='qualitative'){
+        card.querySelectorAll('input[type=range]').forEach(function(inp){
+            var f=inp.dataset.f;
+            if(!isFirst&&f!==ctrlVar){inp.disabled=true;inp.style.opacity='.35';inp.style.pointerEvents='none'}
+        });
+    }
+    // 禁用非探究变量的光质按钮（非第一组且探究变量非lc，仅定性模式）
+    if(expType==='qualitative'&&!isFirst&&ctrlVar!=='lc'){
+        card.querySelectorAll('.g-cbtn').forEach(function(b){b.style.opacity='.35';b.style.pointerEvents='none'});
+    }
+    card.querySelectorAll('input[type=range]').forEach(inp=>inp.addEventListener('input',()=>{
+        const f=inp.dataset.f,v=+inp.value;g[f]=v;
+        if(f==='lux')card.querySelector('.gv-lux').textContent=v+' lux';
+        if(f==='temp')card.querySelector('.gv-temp').textContent=v+' °C';
+        if(f==='co2')card.querySelector('.gv-co2').textContent=(v/100).toFixed(2)+'%';
+        if(f==='water')card.querySelector('.gv-water').textContent=v+'%';
+        if(f==='mineral')card.querySelector('.gv-mineral').textContent=v+'%';
+        // 第一组修改非探究变量时，同步到其他组（仅定性模式）
+        if(expType==='qualitative'&&isFirst&&f!==ctrlVar)syncParam(f,v);
+        updTable();renderChart();
+        if(expType==='quantitative')autoDetectVar();
+    }));
+    card.querySelectorAll('.g-cbtn').forEach(b=>b.addEventListener('click',()=>{
+        card.querySelectorAll('.g-cbtn').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');g.lc=b.dataset.c;
+        card.querySelector('.gv-lc').textContent=CNAME[g.lc];
+        if(expType==='qualitative'&&isFirst&&ctrlVar!=='lc')syncParam('lc',g.lc);
+        updTable();renderChart();
+        if(expType==='quantitative')autoDetectVar();
+    }));
+}
+function syncParam(field,val){
+    for(var i=1;i<groups.length;i++){
+        var og=groups[i];og[field]=val;
+        var oc=document.getElementById('gc-'+og.id);if(!oc)continue;
+        if(field==='lux'){oc.querySelector('.gv-lux').textContent=val+' lux';var sl=oc.querySelector('[data-f=lux]');if(sl)sl.value=val}
+        if(field==='temp'){oc.querySelector('.gv-temp').textContent=val+' °C';var sl=oc.querySelector('[data-f=temp]');if(sl)sl.value=val}
+        if(field==='co2'){oc.querySelector('.gv-co2').textContent=(val/100).toFixed(2)+'%';var sl=oc.querySelector('[data-f=co2]');if(sl)sl.value=val}
+        if(field==='water'){oc.querySelector('.gv-water').textContent=val+'%';var sl=oc.querySelector('[data-f=water]');if(sl)sl.value=val}
+        if(field==='mineral'){oc.querySelector('.gv-mineral').textContent=val+'%';var sl=oc.querySelector('[data-f=mineral]');if(sl)sl.value=val}
+        if(field==='lc'){oc.querySelector('.gv-lc').textContent=CNAME[val];oc.querySelectorAll('.g-cbtn').forEach(function(b){b.classList.toggle('active',b.dataset.c===val)})}
+    }
+}
+function rmGroup(id){var i=groups.findIndex(function(g){return g.id===id});if(i===-1)return;groups.splice(i,1);var el=document.getElementById('gc-'+id);if(el)el.remove();if(!groups.length)document.getElementById('groupsBox').innerHTML=`<div class="no-groups" id="noHint"><div class="big-icon">🧪</div><div>点击「添加实验组」创建第一组实验</div></div>`;updTable();renderChart()}
+function clearAll(){groups=[];running=false;gTime=0;document.getElementById('btnStart').textContent='▶ 开始实验';document.getElementById('btnStart').classList.remove('running');var td=document.getElementById('timerDisp');if(td)td.textContent='';document.getElementById('groupsBox').innerHTML=`<div class="no-groups" id="noHint"><div class="big-icon">🧪</div><div>点击「添加实验组」创建第一组实验</div></div>`;updTable();renderChart();if(aiChart){aiChart.dispose();aiChart=null;}_aiModelRendered='';var abx=document.getElementById('aiChartBox');if(abx){abx.innerHTML='<div class="ai-placeholder" id="aiPlaceholder"><div id="aiPrompt" class="ai-prompt-content"><div class="ai-icon">🧬</div><div class="ai-text">AI 理论模型检验<br><small style="color:rgba(255,255,255,.3)">基于光合作用数学模型<br>自动生成理论曲线与关键节点</small></div><button class="ai-btn" id="aiBtn" onclick="runAIModel()">AI 检验模型</button></div></div>';}var ael=document.getElementById('aiExplain');if(ael){ael.innerHTML='';ael.classList.remove('show');}}
+function toggleRun(){if(!groups.length)return;running=!running;const b=document.getElementById('btnStart');b.textContent=running?'⏸ 暂停实验':'▶ 继续实验';b.classList.toggle('running',running)}
+
+/* ========== DRAWING ========== */
+let lbt={};
+function drawG(g,ts){
+    if(expType==='quantitative'){drawGQuant(g,ts);return}
+    const ctx=g.ctx,W=328,H=270,rate=calcRate(g),lv=rl(rate),m=MATS[g.mat];
+    ctx.clearRect(0,0,W,H);
+    const wg=ctx.createLinearGradient(0,0,0,H);wg.addColorStop(0,'#0a2540');wg.addColorStop(1,'#0d3555');ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);
+    // light
+    if(g.lux>0){
+        var ga=Math.min(g.lux/10000*.5,.45)*(running?1:.25),col=CHEX[g.lc];
+        ctx.save();ctx.beginPath();ctx.arc(W/2,-8,18,0,Math.PI*2);
+        const lg=ctx.createRadialGradient(W/2,-8,0,W/2,-8,22);lg.addColorStop(0,rgba(col,.9));lg.addColorStop(1,rgba(col,0));ctx.fillStyle=lg;ctx.fill();
+        const cg=ctx.createRadialGradient(W/2,-10,0,W/2,-10,H*.85);cg.addColorStop(0,rgba(col,ga*.5));cg.addColorStop(.4,rgba(col,ga*.12));cg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=cg;ctx.fillRect(0,0,W,H);
+        if(running){ctx.globalAlpha=ga*.2;for(let i=0;i<4;i++){const rx=W*.15+W*.7*(i/3),rw=5+Math.sin(g.frame*.02+i)*2;const rg2=ctx.createLinearGradient(rx,0,rx,H*.5);rg2.addColorStop(0,rgba(col,.25));rg2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg2;ctx.fillRect(rx-rw/2,0,rw,H*.5)}ctx.globalAlpha=1}
+        ctx.restore();
+ctx.shadowBlur=0;
+    }
+    // beaker
+    const bx=60,by=30,bw=130,bh=H-50;
+    ctx.strokeStyle='rgba(140,190,240,.22)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx,by+bh);ctx.lineTo(bx+bw,by+bh);ctx.lineTo(bx+bw,by);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx+1,by+3);for(let wx=bx;wx<bx+bw;wx+=2)ctx.lineTo(wx,by+3+Math.sin((wx+g.frame*.4)*.06)*1.5);ctx.strokeStyle='rgba(100,170,240,.15)';ctx.lineWidth=1;ctx.stroke();
+    ctx.font='11px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillStyle='rgba(145,205,245,.52)';ctx.fillText('NaHCO₃ 溶液',bx+8,by+bh-10);
+    const cx=bx+bw/2,baseY=by+bh-16;
+    // leaf discs
+    g.discs.forEach(d=>{
+        if(running){
+            if(rate>0)d.acc+=rate*.0004;
+            else{d.acc=Math.max(0,d.acc+rate*.0006);if(d.acc<.5&&d.risen){d.risen=false;d.risenAt=0}}
+        }
+        if(d.acc>d.thr&&!d.risen){d.risen=true;if(!d.risenAt)d.risenAt=gTime}
+        d.tY=d.risen?55+Math.sin(Date.now()*.001+d.ph)*4:195+Math.sin(d.ph)*3;
+        d.y+=(d.tY-d.y)*.008;d.rot+=.004;
+        ctx.save();ctx.translate(d.x+25,d.y);ctx.rotate(d.rot);
+        ctx.beginPath();ctx.arc(0,0,d.r,0,Math.PI*2);
+        var dc1=rate>=0?m.color:'#6a7a3a',dc2=rate>=0?'#2a5a2a':'#4a5a2a';
+        var dg=ctx.createRadialGradient(0,0,0,0,0,d.r);dg.addColorStop(0,dc1);dg.addColorStop(1,dc2);ctx.fillStyle=dg;ctx.fill();
+        ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=.5;ctx.stroke();
+        ctx.beginPath();ctx.moveTo(0,-d.r*.7);ctx.lineTo(0,d.r*.7);ctx.strokeStyle='rgba(0,60,0,.2)';ctx.lineWidth=.6;ctx.stroke();
+        if(!d.risen&&d.acc>.3){var cn=Math.min(Math.floor(d.acc*3),5);for(var i=0;i<cn;i++){var a=(i/cn)*Math.PI*2;ctx.beginPath();ctx.arc(Math.cos(a)*d.r*.5,Math.sin(a)*d.r*.5,1.2,0,Math.PI*2);ctx.fillStyle='rgba(180,230,255,.55)';ctx.fill()}}
+        ctx.restore()});
+    // bubbles
+    if(running&&rate>0){const iv=Math.max(60,800/rate);if(!lbt[g.id])lbt[g.id]=0;if(ts-lbt[g.id]>iv){const cn=Math.ceil(rate/5);for(let i=0;i<cn;i++){const sk=g.discs.filter(d=>!d.risen);if(sk.length){const sd=sk[Math.floor(Math.random()*sk.length)];g.bubbles.push(mkB(sd.x+25,sd.y-sd.r,1+Math.random()*1.5))}}lbt[g.id]=ts}}
+    for(let i=g.bubbles.length-1;i>=0;i--){const b=g.bubbles[i];b.age++;b.y-=b.sp;b.x+=Math.sin(b.age*b.wf+b.p)*b.wa;if(b.y<30)b.a-=.03;ctx.save();ctx.globalAlpha=Math.max(0,b.a);ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fillStyle='rgba(170,225,255,.25)';ctx.fill();ctx.strokeStyle='rgba(200,240,255,.5)';ctx.lineWidth=.6;ctx.stroke();ctx.beginPath();ctx.arc(b.x-b.r*.3,b.y-b.r*.3,b.r*.25,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill();ctx.restore();if(b.a<=0||b.y<-5)g.bubbles.splice(i,1)}
+ctx.shadowBlur=0;
+    // thermo
+    var tx2=bx+bw+16,ty=by+20;ctx.fillStyle='rgba(200,200,200,.1)';ctx.beginPath();rRect(ctx,tx2-3,ty,6,70,3);ctx.fill();var mhh=70*(g.temp/50);var mg=ctx.createLinearGradient(tx2,ty+70,tx2,ty+70-mhh);mg.addColorStop(0,'#ff4444');mg.addColorStop(1,'#ff8866');ctx.fillStyle=mg;ctx.beginPath();rRect(ctx,tx2-2,ty+70-mhh,4,mhh,2);ctx.fill();ctx.beginPath();ctx.arc(tx2,ty+78,6,0,Math.PI*2);ctx.fillStyle='#ff4444';ctx.fill();ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillStyle='rgba(255,190,190,.72)';ctx.fillText(g.temp+'°C',tx2-13,ty-8);
+    // pheno
+    if(running)g.frame++;
+}
+function drawGQuant(g,ts){
+    const ctx=g.ctx,W=328,H=270,rate=calcRate(g),m=MATS[g.mat];
+    ctx.clearRect(0,0,W,H);
+    const wg=ctx.createLinearGradient(0,0,0,H);wg.addColorStop(0,'#0a2540');wg.addColorStop(1,'#0d3555');ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);
+    // 光照效果
+    if(g.lux>0&&condType==='light'){
+        var ga=Math.min(g.lux/10000*.5,.45)*(running?1:.25),col=CHEX[g.lc];
+        ctx.save();ctx.beginPath();ctx.arc(W/2,-8,18,0,Math.PI*2);
+        const lg=ctx.createRadialGradient(W/2,-8,0,W/2,-8,22);lg.addColorStop(0,rgba(col,.9));lg.addColorStop(1,rgba(col,0));ctx.fillStyle=lg;ctx.fill();
+        const cg=ctx.createRadialGradient(W/2,-10,0,W/2,-10,H*.85);cg.addColorStop(0,rgba(col,ga*.5));cg.addColorStop(.4,rgba(col,ga*.12));cg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=cg;ctx.fillRect(0,0,W,H);
+        if(running){ctx.globalAlpha=ga*.2;for(let i=0;i<4;i++){const rx=W*.15+W*.7*(i/3),rw=5+Math.sin(g.frame*.02+i)*2;const rg2=ctx.createLinearGradient(rx,0,rx,H*.5);rg2.addColorStop(0,rgba(col,.25));rg2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg2;ctx.fillRect(rx-rw/2,0,rw,H*.5)}ctx.globalAlpha=1}
+        ctx.restore();ctx.shadowBlur=0;
+    }
+    // 广口瓶
+    var bx=W*.28,by=H*.58,bw=60,bh=100;
+    var neckW=bw*.62,rimW=bw*.72,rimTop=by-bh*.5,rimBot=by-bh*.4;
+    var neckBot=by-bh*.28,bodyBot=by+bh*.32,bottomY=by+bh*.42;
+    // 瓶底阴影
+    ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(bx,bottomY+3,bw*.45,4,0,0,Math.PI*2);ctx.fill();
+    // 瓶身
+    var bodyG=ctx.createLinearGradient(bx-bw*.45,0,bx+bw*.45,0);
+    bodyG.addColorStop(0,'rgba(185,210,228,.1)');bodyG.addColorStop(.4,'rgba(218,238,248,.18)');bodyG.addColorStop(.6,'rgba(218,238,248,.18)');bodyG.addColorStop(1,'rgba(170,198,218,.08)');
+    ctx.fillStyle=bodyG;ctx.beginPath();
+    ctx.moveTo(bx-neckW*.75,neckBot);ctx.lineTo(bx-bw*.42,bodyBot);
+    ctx.quadraticCurveTo(bx-bw*.45,bottomY+2,bx-bw*.38,bottomY);
+    ctx.lineTo(bx+bw*.38,bottomY);
+    ctx.quadraticCurveTo(bx+bw*.45,bottomY+2,bx+bw*.42,bodyBot);
+    ctx.lineTo(bx+neckW*.75,neckBot);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(145,185,210,.3)';ctx.lineWidth=1;ctx.stroke();
+    // 瓶底玻璃
+    ctx.fillStyle='rgba(215,235,248,.08)';ctx.beginPath();ctx.ellipse(bx,bottomY,bw*.4,3,0,0,Math.PI*2);ctx.fill();
+    // 瓶颈
+    ctx.fillStyle='rgba(190,215,232,.06)';ctx.beginPath();ctx.moveTo(bx-neckW*.7,rimBot);ctx.lineTo(bx-neckW*.75,neckBot);
+    ctx.lineTo(bx+neckW*.75,neckBot);ctx.lineTo(bx+neckW*.7,rimBot);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(145,185,210,.28)';ctx.lineWidth=1;ctx.stroke();
+    // 瓶口
+    var rimG=ctx.createLinearGradient(bx-rimW*.45,rimTop,bx+rimW*.45,rimBot);
+    rimG.addColorStop(0,'rgba(168,200,222,.4)');rimG.addColorStop(.5,'rgba(232,245,252,.55)');rimG.addColorStop(1,'rgba(155,188,212,.4)');
+    ctx.fillStyle=rimG;ctx.beginPath();ctx.moveTo(bx-rimW*.45,rimTop);ctx.lineTo(bx-neckW*.7,rimBot);
+    ctx.lineTo(bx+neckW*.7,rimBot);ctx.lineTo(bx+rimW*.45,rimTop);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(130,170,200,.4)';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='rgba(205,232,246,.15)';ctx.beginPath();ctx.ellipse(bx,rimTop,rimW*.45,5,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(160,198,220,.4)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.ellipse(bx,rimTop,rimW*.45,5,0,0,Math.PI*2);ctx.stroke();
+    // 瓶中植物
+    var pstemX=bx-bw*.2,pstemBY=by+bh*.26;
+    ctx.fillStyle='rgba(55,35,18,.25)';ctx.beginPath();ctx.ellipse(pstemX,pstemBY,bw*.2,3,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#3a6a2a';ctx.lineWidth=2.5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(pstemX,pstemBY-2);ctx.quadraticCurveTo(pstemX+3,pstemBY-28,pstemX+4,by-bh*.38);ctx.stroke();
+    ctx.strokeStyle='#356022';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(pstemX,pstemBY-8);ctx.quadraticCurveTo(pstemX-10,pstemBY-22,pstemX-14,by-bh*.24);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(pstemX+1,pstemBY-12);ctx.quadraticCurveTo(pstemX+12,pstemBY-26,pstemX+16,by-bh*.3);ctx.stroke();
+    // 叶片
+    var leaves=[[pstemX-14,by-bh*.24],[pstemX+16,by-bh*.3],[pstemX+4,by-bh*.38]];
+    leaves.forEach(function(lf,li){
+        ctx.fillStyle=m.color;ctx.beginPath();ctx.ellipse(lf[0],lf[1],9,5,li*.6,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(0,40,0,.15)';ctx.lineWidth=.5;ctx.stroke();
+    });
+    // 溶液
+    var solColor=condType==='dark'?'rgba(140,190,165,.35)':'rgba(100,180,140,.35)';
+    ctx.fillStyle=solColor;ctx.fillRect(bx-bw*.36,by+bh*.06,bw*.72,bh*.3);
+    ctx.fillStyle='rgba(255,255,255,.15)';ctx.beginPath();ctx.ellipse(bx,by+bh*.06,bw*.3,2.5,0,0,Math.PI);ctx.fill();
+    // 瓶塞
+    ctx.fillStyle='rgba(180,160,140,.5)';ctx.fillRect(bx-rimW*.48,rimTop-10,rimW*.96,12);
+    ctx.fillStyle='rgba(200,180,155,.35)';ctx.fillRect(bx-rimW*.48,rimTop-10,rimW*.96,3);
+    ctx.strokeStyle='rgba(140,120,100,.4)';ctx.lineWidth=.8;ctx.strokeRect(bx-rimW*.48,rimTop-10,rimW*.96,12);
+    // 玻璃管（L形，从瓶塞伸出）
+    var tubeStartX=bx+rimW*.48,tubeStartY=rimTop-4;
+    var bendX=tubeStartX+12,bendY=tubeStartY-28;
+    ctx.strokeStyle='rgba(180,210,230,.4)';ctx.lineWidth=2.2;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(tubeStartX,tubeStartY);ctx.lineTo(bendX,bendY);ctx.stroke();
+    ctx.beginPath();ctx.arc(bendX,bendY,3,Math.PI,Math.PI*1.5);ctx.stroke();
+    var tubeEndX=W-30;
+    ctx.beginPath();ctx.moveTo(bendX,bendY);ctx.lineTo(tubeEndX,bendY);ctx.stroke();
+    // 管壁高光
+    ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.moveTo(tubeStartX-1,tubeStartY+1);ctx.lineTo(bendX-.5,bendY+.5);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bendX+1.5,bendY-.5);ctx.lineTo(tubeEndX,bendY-.5);ctx.stroke();
+    // 刻度
+    var tl=tubeEndX-bendX;
+    for(var k=0;k<8;k++){
+        var mkx=bendX+14+k*(tl-28)/7;
+        ctx.fillStyle='rgba(180,200,215,.3)';ctx.fillRect(mkx,bendY+3,1,k%2===0?5:2.5);
+        if(k%2===0){ctx.fillStyle='rgba(205,220,232,.52)';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText((k*.3).toFixed(1)+'mL',mkx,bendY+18);}
+    }
+    // 红色液滴 — 按净光合速率实时移动，光合越强移动越快、距离越远
+    if(g._qdrop===undefined)g._qdrop=0.5;
+    if(running){
+        g._qdrop+=rate*0.00015;
+        g._qdrop=Math.max(0.03,Math.min(0.97,g._qdrop));
+    }
+    var dropX=bendX+14+g._qdrop*(tl-28);
+    var pulseR=5.5+Math.sin(Date.now()*.008)*1.5;
+    ctx.fillStyle='rgba(255,80,80,.2)';ctx.beginPath();ctx.arc(dropX,bendY,pulseR,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ee3333';ctx.beginPath();ctx.arc(dropX,bendY,3,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(200,50,50,.6)';ctx.lineWidth=.7;ctx.stroke();
+    ctx.fillStyle='rgba(255,200,200,.6)';ctx.beginPath();ctx.arc(dropX-1,bendY-1,1,0,Math.PI*2);ctx.fill();
+    // 方向箭头
+    ctx.fillStyle='rgba(230,240,235,.48)';ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    ctx.fillText(condType==='dark'?'← O₂消耗':'O₂释放 →',bendX+tl*.45,bendY-16);
+    // 温度计
+    var tx=bx+bw*.7,ty=by-bh*.5+10;
+    ctx.fillStyle='rgba(200,200,200,.08)';ctx.beginPath();rRect(ctx,tx-2,ty,5,50,2);ctx.fill();
+    var mhh=50*(g.temp/50);
+    var mg=ctx.createLinearGradient(tx,ty+50,tx,ty+50-mhh);
+    mg.addColorStop(0,'#ff4444');mg.addColorStop(1,'#ff8866');ctx.fillStyle=mg;
+    ctx.beginPath();rRect(ctx,tx-1.5,ty+50-mhh,3,mhh,1.5);ctx.fill();
+    ctx.beginPath();ctx.arc(tx+.5,ty+56,5,0,Math.PI*2);ctx.fillStyle='#ff4444';ctx.fill();
+    ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillStyle='rgba(255,190,190,.72)';ctx.fillText(g.temp+'°C',tx-13,ty-8);
+    // 实验条件标签
+    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='left';
+    ctx.fillText(condType==='dark'?'🌑 黑暗条件':'☀️ 光照条件',14,H-34);
+    ctx.fillText(measureType==='resp'?'呼吸速率':'净光合速率',14,H-18);
+    // 瓶标签
+    ctx.fillStyle='rgba(255,255,255,.42)';ctx.font='10px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';
+    ctx.fillText(condType==='dark'?'NaOH':'NaHCO₃',bx,by+bh*.46+14);
+    if(running)g.frame++;
+}
+function mkB(x,y,sz){return{x:x+(Math.random()-.5)*8,y,r:sz||(1.5+Math.random()*2.5),sp:.4+Math.random()*.8,wa:.2+Math.random()*.4,wf:.015+Math.random()*.02,p:Math.random()*6.28,a:.75+Math.random()*.25,age:0}}
+function rRect(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath()}
+function rgba(h,a){return'rgba('+parseInt(h.slice(1,3),16)+','+parseInt(h.slice(3,5),16)+','+parseInt(h.slice(5,7),16)+','+a+')'}
+
+/* ========== O2 UPDATE ========== */
+function updO2(){
+    groups.forEach(g=>{
+        g.o2+=calcRate(g)*DISC_AREA*MOL_VOL*TIME_ACCEL;
+        g.o2h.push({t:gTime,o2:g.o2});if(g.o2h.length>300)g.o2h.shift();
+    });
+}
+
+/* ========== TABLE ========== */
+function updTable(){
+    const tb=document.getElementById('resultBody');
+    if(!groups.length){tb.innerHTML='<tr><td colspan="11" style="color:var(--dim);padding:20px">暂无实验组</td></tr>';document.getElementById('conclusionBox').innerHTML='请添加至少两组不同条件的实验组，开始实验后将自动生成对照结论。';return}
+    tb.innerHTML=groups.map(g=>{const r=calcRate(g),gr=grossRate(g),re=respRate(g),lv=rl(r),m=MATS[g.mat];
+        return`<tr><td><strong style="color:${g.color}">组${g.id}</strong></td><td>${m.name}</td><td>${g.lux} lux</td><td>${g.temp} °C</td><td>${(g.co2/100).toFixed(2)}%</td><td>${g.water}%</td><td>${g.mineral}%</td><td>${CNAME[g.lc]}</td>
+        <td style="color:${r>=0?'#3498db':'#e74c3c'};font-weight:700">${gTime>=5?(r>=0?'+':'')+r.toFixed(2):'—'}</td>
+        <td style="color:#e67e22;font-weight:600">${gTime>=5?re.toFixed(2):'—'}</td>
+        <td style="color:#52b788;font-weight:600">${gTime>=5?gr.toFixed(2):'—'}</td>
+        </tr>`}).join('');
+    genConc();
+}
+function genConc(){
+    const box=document.getElementById('conclusionBox');
+    if(groups.length<2){box.innerHTML='请添加至少两组不同条件的实验组以形成对照。';return}
+    var cc=[],lxs=Array.from(new Set(groups.map(function(g){return g.lux}))),ts2=Array.from(new Set(groups.map(function(g){return g.temp}))),cs=Array.from(new Set(groups.map(function(g){return g.co2}))),ws=Array.from(new Set(groups.map(function(g){return g.water}))),ms=Array.from(new Set(groups.map(function(g){return g.mineral}))),cls=Array.from(new Set(groups.map(function(g){return g.lc})));
+    if(lxs.length>1){var s=groups.slice().sort(function(a,b){return a.lux-b.lux}),e=s[s.length-1];cc.push('<strong>光照强度：</strong>组'+s[0].id+'（'+s[0].lux+'lux，O₂='+s[0].o2.toFixed(4)+'mL）"'+OVL[rl(calcRate(s[0]))]+'\"；组'+e.id+'（'+e.lux+'lux，O₂='+e.o2.toFixed(4)+'mL）"'+OVL[rl(calcRate(e))]+'"。在一定范围内，光照强度越大，光合速率越高，达到光饱和点后趋于稳定。')}
+    if(ts2.length>1){var s3=groups.slice().sort(function(a,b){return calcRate(b)-calcRate(a)}),e3=s3[s3.length-1];cc.push('<strong>温度：</strong>组'+s3[0].id+'（'+s3[0].temp+'°C，O₂='+s3[0].o2.toFixed(4)+'mL）产氧最多；组'+e3.id+'（'+e3.temp+'°C，O₂='+e3.o2.toFixed(4)+'mL）最少。最适温度约25-35°C。')}
+    if(cs.length>1){var s4=groups.slice().sort(function(a,b){return a.co2-b.co2}),e4=s4[s4.length-1];cc.push('<strong>CO₂浓度：</strong>低浓度组'+s4[0].id+'（'+(s4[0].co2/100).toFixed(2)+'%，O₂='+s4[0].o2.toFixed(4)+'mL）与高浓度组'+e4.id+'（'+(e4.co2/100).toFixed(2)+'%，O₂='+e4.o2.toFixed(4)+'mL）对比，CO₂促进碳固定。')}
+    if(ws.length>1){var s6=groups.slice().sort(function(a,b){return a.water-b.water}),e6=s6[s6.length-1];cc.push('<strong>水分：</strong>低水分组'+s6[0].id+'（'+s6[0].water+'%，O₂='+s6[0].o2.toFixed(4)+'mL）与高水分组'+e6.id+'（'+e6.water+'%，O₂='+e6.o2.toFixed(4)+'mL）对比，水是光合作用的原料，水分供给充足时光合速率较高；水分不足导致气孔关闭，CO₂供应减少，光合速率下降。')}
+    if(ms.length>1){var s7=groups.slice().sort(function(a,b){return a.mineral-b.mineral}),e7=s7[s7.length-1];cc.push('<strong>无机盐：</strong>低浓度组'+s7[0].id+'（'+s7[0].mineral+'%，O₂='+s7[0].o2.toFixed(4)+'mL）与高浓度组'+e7.id+'（'+e7.mineral+'%，O₂='+e7.o2.toFixed(4)+'mL）对比，无机盐提供合成叶绿素等所需的矿质元素（如Mg、Fe、N），适量无机盐可促进光合作用。')}
+    if(cls.length>1){var s5=groups.slice().sort(function(a,b){return calcRate(b)-calcRate(a)}),e5=s5[s5.length-1];cc.push('<strong>光质：</strong>'+CNAME[s5[0].lc]+'（组'+s5[0].id+'，O₂='+s5[0].o2.toFixed(4)+'mL）最佳；'+CNAME[e5.lc]+'（组'+e5.id+'，O₂='+e5.o2.toFixed(4)+'mL）最差。叶绿素主要吸收红光和蓝紫光。')}
+    if(!cc.length){box.innerHTML=groups.map(g=>calcRate(g)).every((r,_,a)=>Math.abs(r-a[0])<0.5)?'各组条件相同，现象一致，可作为<strong>重复实验</strong>验证可靠性。':'各组条件相同，属正常实验误差。';return}
+    box.innerHTML='<strong>实验结论：</strong><br><br>'+cc.join('<br><br>');
+}
+
+/* ========== ECHARTS ========== */
+let _chartInited=''; // track which chart type is currently inited
+const _tip={backgroundColor:'#1a2a3a',borderColor:'#334',textStyle:{color:'#ccc'}};
+const _anim={animationDuration:500,animationDurationUpdate:800,animationEasingUpdate:'cubicInOut'};
+
+function swTab(t,btn){
+    curChart=t;
+    document.querySelectorAll('.chart-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    _chartInited=''; // force full re-init on tab switch
+    renderChart();
+    if(_aiModelRendered){renderAIModel(t);}
+}
+
+/* Full render — called on tab switch, add/remove group, slider change */
+var _noAnim=false;
+function renderChart(){
+    if(!myChart)return;
+    if(!groups.length){
+        myChart.setOption({backgroundColor:'transparent',title:{text:'暂无实验数据',left:'center',top:'center',textStyle:{color:'#556',fontSize:14}},xAxis:{show:false},yAxis:{show:false},radar:{indicator:[]},series:[]},{notMerge:true});
+        _chartInited='';return;
+    }
+    if(gTime<5&&!_noAnim){
+        var remain=5-gTime,rm=remain*TIME_ACCEL;
+        myChart.setOption({backgroundColor:'transparent',title:{text:'实验进行中，'+fmtRealTime(remain)+' 后生成图表…',left:'center',top:'center',textStyle:{color:'#556',fontSize:14}},xAxis:{show:false},yAxis:{show:false},series:[]},{notMerge:true});
+        _chartInited='';return;
+    }
+    // Full init with notMerge to cleanly switch chart types
+    var opt=({cvLux:fullCvLux,cvCo2:fullCvCo2,cvTmp:fullCvTmp,cvWater:fullCvWater,cvMineral:fullCvMineral,cvLc:fullCvLc})[curChart]();
+    if(_noAnim){opt.animation=false}
+    myChart.setOption(opt,{notMerge:true});
+    _chartInited=curChart;
+}
+
+/* Incremental data push — called every tick while running, NO clear/rebuild */
+function tickChart(){
+    if(!myChart||!groups.length)return;
+    if(_chartInited!==curChart){renderChart();return}
+    var fn=({cvLux:fullCvLux,cvCo2:fullCvCo2,cvTmp:fullCvTmp,cvWater:fullCvWater,cvMineral:fullCvMineral,cvLc:fullCvLc})[curChart];
+    var opt=fn();
+    myChart.setOption(opt); // merge mode → ECharts animates smoothly
+}
+
+function _thm(){var o={backgroundColor:'transparent',textStyle:{color:'#8899aa',fontFamily:'PingFang SC,Microsoft YaHei,sans-serif'},grid:{top:50,right:30,bottom:90,left:55}};for(var k in _anim)o[k]=_anim[k];return o}
+
+
+/* ---- 基于实验组数据的图表 ---- */
+function _grpChart(title,xName,field,labelFn){
+    var o=_thm();
+    o.title={text:title,left:'center',top:4,textStyle:{color:'#8899aa',fontSize:13}};
+    o.tooltip=Object.assign({trigger:'axis'},_tip);
+    o.legend={top:28,textStyle:{color:'#8899aa'}};
+    o.grid={top:70,right:30,bottom:90,left:55};
+    var sorted=groups.slice().sort(function(a,b){return a[field]-b[field]});
+    var netData=[],grossData=[],respData=[];
+    sorted.forEach(function(g){
+        var xv=g[field];
+        netData.push([xv,+calcRate(g).toFixed(2)]);
+        grossData.push([xv,+grossRate(g).toFixed(2)]);
+        respData.push([xv,+respRate(g).toFixed(2)]);
+    });
+    o.xAxis={type:'value',name:xName,nameGap:30,nameTextStyle:{fontSize:10,color:'#8899aa'},axisLine:{lineStyle:{color:'#334'}},axisLabel:{color:'#8899aa',fontSize:10,formatter:labelFn},splitLine:{show:false}};
+    o.yAxis={type:'value',name:'速率 (μmol O₂/m²/s)',splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}},axisLabel:{color:'#8899aa'},axisLine:{lineStyle:{color:'#334'}}};
+    o.series=[
+        {name:'净光合速率',type:'line',smooth:true,symbol:'circle',symbolSize:8,lineStyle:{width:2.5},data:netData,itemStyle:{color:'#3498db'},label:{show:true,position:'top',color:'#7cb8e0',fontSize:10,formatter:function(p){return p.value[1]}}},
+        {name:'总光合速率',type:'line',smooth:true,symbol:'diamond',symbolSize:7,lineStyle:{width:1.5,type:'dashed'},data:grossData,itemStyle:{color:'#52b788'},label:{show:true,position:'top',color:'#7dcea0',fontSize:10,formatter:function(p){return p.value[1]}}},
+        {name:'呼吸速率',type:'line',smooth:true,symbol:'triangle',symbolSize:7,lineStyle:{width:1.5,type:'dotted'},data:respData,itemStyle:{color:'#e67e22'},label:{show:true,position:'bottom',color:'#e6a060',fontSize:10,formatter:function(p){return p.value[1]}}}
+    ];
+    return o;
+}
+function fullCvLux(){
+    return _grpChart('光照强度 — 光合速率','光照强度(lux)','lux',function(v){return v>=1000?(v/1000+'k'):v});
+}
+function fullCvCo2(){
+    return _grpChart('CO₂浓度 — 光合速率','CO₂浓度(%)','co2',function(v){return(v/100).toFixed(2)+'%'});
+}
+function fullCvTmp(){
+    return _grpChart('温度 — 光合速率','温度(°C)','temp',function(v){return v+'°C'});
+}
+function fullCvWater(){
+    return _grpChart('水分供给 — 光合速率','水分(%)','water',function(v){return v+'%'});
+}
+function fullCvMineral(){
+    return _grpChart('无机盐浓度 — 光合速率','无机盐(%)','mineral',function(v){return v+'%'});
+}
+function fullCvLc(){
+    var o=_thm();
+    o.title={text:'光质 — 光合速率',left:'center',top:4,textStyle:{color:'#8899aa',fontSize:13}};
+    o.tooltip=Object.assign({trigger:'axis'},_tip);
+    o.legend={top:28,textStyle:{color:'#8899aa'}};
+    o.grid={top:70,right:30,bottom:90,left:55};
+    var sorted=groups.slice().sort(function(a,b){return(CEFF[b.lc]||0)-(CEFF[a.lc]||0)});
+    var xData=sorted.map(function(g){return CNAME[g.lc]});
+    var netData=[],grossData=[],respData=[];
+    sorted.forEach(function(g){
+        netData.push(+calcRate(g).toFixed(2));
+        grossData.push(+grossRate(g).toFixed(2));
+        respData.push(+respRate(g).toFixed(2));
+    });
+    o.xAxis={type:'category',name:'光质',nameGap:30,nameTextStyle:{fontSize:10,color:'#8899aa'},data:xData,axisLine:{lineStyle:{color:'#334'}},axisLabel:{color:'#8899aa',fontSize:10}};
+    o.yAxis={type:'value',name:'速率 (μmol O₂/m²/s)',splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}},axisLabel:{color:'#8899aa'},axisLine:{lineStyle:{color:'#334'}}};
+    o.series=[
+        {name:'净光合速率',type:'line',smooth:true,symbol:'circle',symbolSize:8,lineStyle:{width:2.5},data:netData,itemStyle:{color:'#3498db'},label:{show:true,position:'top',color:'#7cb8e0',fontSize:10,formatter:'{c}'}},
+        {name:'总光合速率',type:'line',smooth:true,symbol:'diamond',symbolSize:7,lineStyle:{width:1.5,type:'dashed'},data:grossData,itemStyle:{color:'#52b788'},label:{show:true,position:'top',color:'#7dcea0',fontSize:10,formatter:'{c}'}},
+        {name:'呼吸速率',type:'line',smooth:true,symbol:'triangle',symbolSize:7,lineStyle:{width:1.5,type:'dotted'},data:respData,itemStyle:{color:'#e67e22'},label:{show:true,position:'bottom',color:'#e6a060',fontSize:10,formatter:'{c}'}}
+    ];
+    return o;
+}
+
+/* ========== AI 理论模型检验 ========== */
+var aiChart;
+var _aiModelRendered='';
+
+function _defG(){
+    var m=MATS[curMat]||MATS['spinach'];
+    return {mat:curMat,lux:10000,temp:28,co2:CO2_DEFAULT,water:70,mineral:50,lc:'white'};
+}
+
+function runAIModel(){
+    var box=document.getElementById('aiChartBox');
+    if(!box){console.error('AI model elements not found');return}
+    var ct=curChart;
+    var varNameMap={cvLux:'光照强度',cvCo2:'CO₂浓度',cvTmp:'温度',cvWater:'水分供给',cvMineral:'无机盐浓度',cvLc:'光质'};
+    if(aiChart){aiChart.dispose();aiChart=null;}
+    var explEl=document.getElementById('aiExplain');
+    if(explEl){explEl.innerHTML='';explEl.classList.remove('show');}
+    box.style.display='block';box.style.border='none';
+    var steps=['初始化模型参数…','加载植物生理数据库…','计算 '+varNameMap[ct]+' 响应曲线…','拟合 Michaelis-Menten 动力学…','分析关键节点(补偿点/饱和点)…','校验理论与实验偏差…','生成可视化图表…'];
+    var pct=0,stepIdx=0;
+    box.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#8899aa;font-family:PingFang SC,Microsoft YaHei,sans-serif;padding:20px"><div class="ai-loading"></div><div id="aiStepText" style="font-size:.82rem;margin-top:14px;text-align:center;color:rgba(200,215,230,.7);min-height:20px">'+steps[0]+'</div><div style="width:70%;max-width:260px;margin-top:14px;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden"><div id="aiProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#2d6a4f,#52b788);border-radius:2px;transition:width .3s"></div></div><div id="aiPctText" style="font-size:.72rem;color:rgba(130,160,150,.6);margin-top:6px">0%</div></div>';
+    var bar=document.getElementById('aiProgressBar');
+    var pctText=document.getElementById('aiPctText');
+    var stepText=document.getElementById('aiStepText');
+    var interval=setInterval(function(){
+        pct+=Math.random()*4+1.5;
+        if(pct>95)pct=95;
+        var newIdx=Math.min(Math.floor(pct/100*steps.length),steps.length-1);
+        if(newIdx!==stepIdx){stepIdx=newIdx;if(stepText)stepText.textContent=steps[stepIdx];}
+        if(bar)bar.style.width=Math.round(pct)+'%';
+        if(pctText)pctText.textContent=Math.round(pct)+'%';
+    },400);
+    setTimeout(function(){
+        clearInterval(interval);
+        if(document.getElementById('aiProgressBar')){
+            document.getElementById('aiProgressBar').style.width='100%';
+            if(document.getElementById('aiPctText'))document.getElementById('aiPctText').textContent='100%';
+            if(document.getElementById('aiStepText'))document.getElementById('aiStepText').textContent='完成！正在渲染图表…';
+        }
+        setTimeout(function(){
+            aiChart=echarts.init(box);
+            aiChart.resize();
+            renderAIModel(ct);
+            _aiModelRendered=ct;
+        },500);
+    },9500);
+}
+
+// 增强版公式计算：光照加入光抑制，无机盐加入高浓度毒害
+function _modelGross(g){
+    var base=grossRate(g);
+    // 光抑制：>12000 lux 时轻微下降
+    if(g.lux>12000){base*=(1-0.00003*(g.lux-12000));}
+    // 无机盐毒害：>60% 时呈钟形下降
+    if(g.mineral>60){base*=Math.exp(-Math.pow(g.mineral-60,2)/800);}
+    return Math.max(0,base);
+}
+function _modelNet(g){return _modelGross(g)-respRate(g);}
+
+function genAIModelData(ct){
+    var df=_defG(), xData=[], netData=[], grossData=[], respData=[];
+    var g={mat:df.mat,lux:df.lux,temp:df.temp,co2:df.co2,water:df.water,mineral:df.mineral,lc:df.lc};
+    switch(ct){
+        case 'cvLux':
+            for(var lux=0;lux<=25000;lux+=100){
+                g.lux=lux; xData.push(lux);
+                netData.push(+_modelNet(g).toFixed(2));
+                grossData.push(+_modelGross(g).toFixed(2));
+                respData.push(+respRate(g).toFixed(2));
+            } break;
+        case 'cvCo2':
+            for(var co2=0;co2<=300;co2+=1){
+                g.co2=co2; xData.push(co2/100);
+                netData.push(+_modelNet(g).toFixed(2));
+                grossData.push(+_modelGross(g).toFixed(2));
+                respData.push(+respRate(g).toFixed(2));
+            } break;
+        case 'cvTmp':
+            for(var t=0;t<=60;t+=.25){
+                g.temp=t; xData.push(t);
+                netData.push(+_modelNet(g).toFixed(2));
+                grossData.push(+_modelGross(g).toFixed(2));
+                respData.push(+respRate(g).toFixed(2));
+            } break;
+        case 'cvWater':
+            for(var w=0;w<=100;w+=.5){
+                g.water=w; xData.push(w);
+                netData.push(+_modelNet(g).toFixed(2));
+                grossData.push(+_modelGross(g).toFixed(2));
+                respData.push(+respRate(g).toFixed(2));
+            } break;
+        case 'cvMineral':
+            for(var m2=0;m2<=150;m2+=.75){
+                g.mineral=m2; xData.push(m2);
+                netData.push(+_modelNet(g).toFixed(2));
+                grossData.push(+_modelGross(g).toFixed(2));
+                respData.push(+respRate(g).toFixed(2));
+            } break;
+        case 'cvLc':
+            var lcs=Object.keys(CEFF);
+            lcs.forEach(function(lc){
+                g.lc=lc; xData.push(CNAME[lc]);
+                netData.push(+_modelNet(g).toFixed(2));
+                grossData.push(+_modelGross(g).toFixed(2));
+                respData.push(+respRate(g).toFixed(2));
+            }); break;
+    }
+    return {xData:xData,netData:netData,grossData:grossData,respData:respData};
+}
+
+function _detectNodes(ct,xData,netData,grossData){
+    var nodes=[];
+    if(ct==='cvLux'){
+        // 光补偿点：净光合速率从负变正
+        for(var i=1;i<netData.length;i++){
+            if(netData[i-1]<=0&&netData[i]>0){
+                nodes.push({coord:[xData[i],netData[i]],name:'光补偿点\n'+xData[i]+' lux',symbol:'pin',symbolSize:36,itemStyle:{color:'#e74c3c'},label:{show:true,fontSize:11,fontWeight:'bold',color:'#fff'}});
+                break;
+            }
+        }
+        // 光饱和点：总光合达最大值的90%
+        var gmax=Math.max.apply(null,grossData);
+        for(var i=0;i<grossData.length;i++){
+            if(grossData[i]>=gmax*0.9){
+                nodes.push({coord:[xData[i],netData[i]],name:'光饱和点\n'+xData[i]+' lux',symbol:'pin',symbolSize:36,itemStyle:{color:'#e67e22'},label:{show:true,fontSize:11,fontWeight:'bold',color:'#fff'}});
+                break;
+            }
+        }
+    }else if(ct==='cvCo2'){
+        // CO₂补偿点
+        for(var i=1;i<netData.length;i++){
+            if(netData[i-1]<=0&&netData[i]>0){
+                nodes.push({coord:[xData[i],netData[i]],name:'CO₂补偿点\n'+(xData[i]).toFixed(2)+'%',symbol:'pin',symbolSize:36,itemStyle:{color:'#e74c3c'},label:{show:true,fontSize:11,fontWeight:'bold',color:'#fff'}});
+                break;
+            }
+        }
+        // CO₂饱和点
+        var gmax=Math.max.apply(null,grossData);
+        for(var i=0;i<grossData.length;i++){
+            if(grossData[i]>=gmax*0.9){
+                nodes.push({coord:[xData[i],netData[i]],name:'CO₂饱和点\n'+(xData[i]).toFixed(2)+'%',symbol:'pin',symbolSize:36,itemStyle:{color:'#e67e22'},label:{show:true,fontSize:11,fontWeight:'bold',color:'#fff'}});
+                break;
+            }
+        }
+    }else if(ct==='cvTmp'){
+        // 最适温度：净光合最大
+        var nmax=-Infinity,nidx=0;
+        for(var i=0;i<netData.length;i++){if(netData[i]>nmax){nmax=netData[i];nidx=i;}}
+        nodes.push({coord:[xData[nidx],netData[nidx]],name:'最适温度\n'+xData[nidx]+'°C',symbol:'pin',symbolSize:40,itemStyle:{color:'#2ecc71'},label:{show:true,fontSize:11,fontWeight:'bold',color:'#fff'}});
+        // 最低有效温度
+        for(var i=1;i<netData.length;i++){
+            if(netData[i-1]<=0&&netData[i]>0){
+                nodes.push({coord:[xData[i],netData[i]],name:'最低温度\n'+xData[i]+'°C',symbol:'pin',symbolSize:30,itemStyle:{color:'#3498db'},label:{show:true,fontSize:10,fontWeight:'bold',color:'#fff'}});
+                break;
+            }
+        }
+        // 最高有效温度
+        for(var i=nidx;i<netData.length;i++){
+            if(netData[i]<=0&&netData[i-1]>0){
+                nodes.push({coord:[xData[i],netData[i]],name:'最高温度\n'+xData[i]+'°C',symbol:'pin',symbolSize:30,itemStyle:{color:'#9b59b6'},label:{show:true,fontSize:10,fontWeight:'bold',color:'#fff'}});
+                break;
+            }
+        }
+    }else if(ct==='cvWater'){
+        var nmax=-Infinity,nidx=0;
+        for(var i=0;i<netData.length;i++){if(netData[i]>nmax){nmax=netData[i];nidx=i;}}
+        if(nidx>0) nodes.push({coord:[xData[nidx],netData[nidx]],name:'水分饱和点\n'+xData[nidx]+'%',symbol:'pin',symbolSize:36,itemStyle:{color:'#2ecc71'},label:{show:true,fontSize:11,fontWeight:'bold',color:'#fff'}});
+    }else if(ct==='cvMineral'){
+        var nmax=-Infinity,nidx=0;
+        for(var i=0;i<netData.length;i++){if(netData[i]>nmax){nmax=netData[i];nidx=i;}}
+        if(nidx>0) nodes.push({coord:[xData[nidx],netData[nidx]],name:'最适浓度\n'+xData[nidx]+'%',symbol:'pin',symbolSize:36,itemStyle:{color:'#2ecc71'},label:{show:true,fontSize:11,fontWeight:'bold',color:'#fff'}});
+    }
+    return nodes;
+}
+
+function _getExplainHTML(ct,d){
+    var xData=d.xData,netData=d.netData,grossData=d.grossData;
+    var phases=[];
+    if(ct==='cvLux'){
+        var compX=0,satX=0;
+        for(var i=1;i<netData.length;i++){if(netData[i-1]<=0&&netData[i]>0){compX=xData[i];break;}}
+        var gmax=Math.max.apply(null,grossData);
+        for(var i=0;i<grossData.length;i++){if(grossData[i]>=gmax*0.9){satX=xData[i];break;}}
+        phases=[
+            {name:'暗呼吸区 (0 ~ '+compX+' lux)',desc:'无光或弱光下光合速率 < 呼吸速率，植物净消耗 O₂ 释放 CO₂，叶圆片持续下沉。'},
+            {name:'光限制阶段 ('+compX+' ~ '+satX+' lux)',desc:'光反应是限速步骤。光能不足导致 ATP 和 NADPH 供应不足，随光照增强光合速率近线性上升。'},
+            {name:'光饱和阶段 ('+satX+' ~ 12000 lux)',desc:'光反应产物充足，暗反应中 CO₂ 固定速率成为瓶颈（RuBisCO 活性饱和），曲线趋于平台。'},
+            {name:'光抑制区 (> 12000 lux)',desc:'过强光照产生过量活性氧(ROS)，损伤光系统Ⅱ反应中心 D1 蛋白，光合速率下降。'}
+        ];
+    }else if(ct==='cvCo2'){
+        var compX=0,satX=0;
+        for(var i=1;i<netData.length;i++){if(netData[i-1]<=0&&netData[i]>0){compX=xData[i];break;}}
+        var gmax=Math.max.apply(null,grossData);
+        for(var i=0;i<grossData.length;i++){if(grossData[i]>=gmax*0.9){satX=xData[i];break;}}
+        phases=[
+            {name:'CO₂补偿点以下 (0 ~ '+compX.toFixed(2)+'%)',desc:'CO₂ 浓度极低，暗反应底物不足，光合固定的 CO₂ 量 ≤ 呼吸释放量，净光合为负。'},
+            {name:'CO₂限制阶段 ('+compX.toFixed(2)+' ~ '+satX.toFixed(2)+'%)',desc:'CO₂ 是暗反应(Calvin循环)的直接底物，浓度升高→C₃ 生成加快→C₅ 再生加速，光合速率快速上升。'},
+            {name:'CO₂饱和阶段 (> '+satX.toFixed(2)+'%)',desc:'RuBisCO 所有活性位点已被 CO₂ 饱和，继续增加浓度无法提高羧化速率，此时光反应供能成为限制因素。'}
+        ];
+    }else if(ct==='cvTmp'){
+        var nmax=-Infinity,nidx=0,loT=0,hiT=60;
+        for(var i=0;i<netData.length;i++){if(netData[i]>nmax){nmax=netData[i];nidx=i;}}
+        for(var i=1;i<netData.length;i++){if(netData[i-1]<=0&&netData[i]>0){loT=xData[i];break;}}
+        for(var i=nidx;i<netData.length;i++){if(netData[i]<=0&&netData[i-1]>0){hiT=xData[i];break;}}
+        var optT=xData[nidx];
+        phases=[
+            {name:'低温区 (0 ~ '+loT+'°C)',desc:'酶分子运动缓慢，活化能不足，光合与呼吸速率均极低，净光合为负或接近零。'},
+            {name:'升温阶段 ('+loT+' ~ '+optT+'°C)',desc:'温度升高加速酶促反应(暗反应中 RuBisCO、ATP 合酶等)，光合速率快速增大至最适温度。'},
+            {name:'高温下降区 ('+optT+' ~ '+hiT+'°C)',desc:'酶蛋白开始变性、类囊体膜流动性异常；同时呼吸速率因 Q₁₀ 效应持续升高，净光合快速下降。'},
+            {name:'致死高温区 (> '+hiT+'°C)',desc:'酶完全失活、膜系统解体，光合作用停止，细胞不可逆损伤。'}
+        ];
+    }else if(ct==='cvWater'){
+        var nmax=-Infinity,nidx=0;
+        for(var i=0;i<netData.length;i++){if(netData[i]>nmax){nmax=netData[i];nidx=i;}}
+        var satW=xData[nidx];
+        phases=[
+            {name:'严重缺水区 (0 ~ '+Math.round(satW*0.4)+'%)',desc:'叶片保卫细胞失水→气孔关闭，CO₂ 无法进入叶肉细胞，暗反应底物严重不足，光合速率极低。'},
+            {name:'水分渐增区 ('+Math.round(satW*0.4)+' ~ '+satW+'%)',desc:'气孔逐渐开放，CO₂ 供应改善；同时水作为光反应原料(光解水产生 O₂、H⁺、e⁻)也得到补充。'},
+            {name:'水分充足区 (> '+satW+'%)',desc:'气孔充分开放，水分不再是限制因子，光合速率达到并维持最大值，曲线趋于平台。'}
+        ];
+    }else if(ct==='cvMineral'){
+        var nmax=-Infinity,nidx=0;
+        for(var i=0;i<netData.length;i++){if(netData[i]>nmax){nmax=netData[i];nidx=i;}}
+        var optM=xData[nidx];
+        phases=[
+            {name:'矿质不足区 (0 ~ '+Math.round(optM)+'%)',desc:'缺乏 Mg²⁺(叶绿素核心)、N(蛋白质/核酸)、P(ATP/NADPH)等元素，光合色素和酶合成不足，速率受限。'},
+            {name:'最适浓度区 (~'+Math.round(optM)+'%)',desc:'各矿质元素充足，叶绿体结构完整，光合系统(PSⅠ、PSⅡ、细胞色素复合体)运转高效。'},
+            {name:'盐害区 (> 60%)',desc:'胞外渗透压过高导致质壁分离、细胞脱水；过量离子抑制酶活性，叶绿体结构受损，光合速率骤降。'}
+        ];
+    }else if(ct==='cvLc'){
+        phases=[
+            {name:'红光 (680nm 附近)',desc:'与叶绿素 a 的吸收峰高度吻合，光能被高效捕获，驱动光系统Ⅱ反应中心(P680)激发。'},
+            {name:'蓝紫光 (440nm 附近)',desc:'叶绿素 a 和 b 均有强吸收峰，能量经共振转移传递至反应中心，光合效率仅次于红光。'},
+            {name:'绿光 (520-560nm)',desc:'叶绿素对绿光几乎不吸收而反射(叶片呈绿色的原因)，光合效率极低。'},
+            {name:'橙光/黄光',desc:'类胡萝卜素可辅助吸收部分橙光能量并传递给叶绿素，但效率远低于红蓝光。'}
+        ];
+    }
+    if(!phases.length)return '';
+    var html='<div class="ae-title">📖 理论曲线解释</div>';
+    phases.forEach(function(p){
+        html+='<div class="ae-phase"><span class="ae-name">'+p.name+'</span>：<span class="ae-desc">'+p.desc+'</span></div>';
+    });
+    return html;
+}
+
+function renderAIModel(ct){
+    if(!aiChart)return;
+    var d=genAIModelData(ct);
+    var titleMap={cvLux:'光照强度 — 理论曲线',cvCo2:'CO₂浓度 — 理论曲线',cvTmp:'温度 — 理论曲线',cvWater:'水分供给 — 理论曲线',cvMineral:'无机盐浓度 — 理论曲线',cvLc:'光质 — 理论对比'};
+    var xNameMap={cvLux:'光照强度 (lux)',cvCo2:'CO₂浓度 (%)',cvTmp:'温度 (°C)',cvWater:'水分供给 (%)',cvMineral:'无机盐浓度 (%)',cvLc:'光质'};
+    var o=_thm();
+    o.title={text:titleMap[ct],left:'center',top:4,textStyle:{color:'#8899aa',fontSize:13}};
+    o.tooltip=Object.assign({trigger:'axis'},_tip);
+    o.legend={top:28,textStyle:{color:'#8899aa'}};
+    o.grid={top:70,right:30,bottom:90,left:55};
+    var isCategory=(ct==='cvLc');
+    var xMin=0,xMax;
+    if(!isCategory){xMax=d.xData[d.xData.length-1];}
+    o.xAxis={type:isCategory?'category':'value',name:xNameMap[ct],nameGap:30,nameTextStyle:{fontSize:10,color:'#8899aa'},min:isCategory?undefined:xMin,max:isCategory?undefined:xMax,data:isCategory?d.xData:undefined,axisLine:{lineStyle:{color:'#334'}},axisLabel:{color:'#8899aa',fontSize:10,rotate:isCategory?0:20},splitLine:{show:false}};
+    o.yAxis={type:'value',name:'速率 (μmol O₂/m²/s)',splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}},axisLabel:{color:'#8899aa'},axisLine:{lineStyle:{color:'#334'}}};
+    var nodes=_detectNodes(ct,d.xData,d.netData,d.grossData);
+    var markPointOpt=(nodes&&nodes.length>0)?{data:nodes,symbolOffset:[0,0],animation:true}:undefined;
+    var netPairs=d.xData.map(function(x,i){return [x,d.netData[i]]});
+    var grossPairs=d.xData.map(function(x,i){return [x,d.grossData[i]]});
+    var respPairs=d.xData.map(function(x,i){return [x,d.respData[i]]});
+    o.series=[
+        {name:'理论净光合速率',type:'line',smooth:true,symbol:'none',lineStyle:{width:2.5,color:'#3498db'},data:isCategory?d.netData:netPairs,
+            markPoint:markPointOpt,
+            markLine:{silent:true,symbol:'none',lineStyle:{color:'rgba(255,255,255,.12)',type:'dashed'},data:[{yAxis:0,name:'净光合=0',label:{show:true,color:'#8899aa',fontSize:10}}]}},
+        {name:'理论总光合速率',type:'line',smooth:true,symbol:'none',lineStyle:{width:1.5,type:'dashed',color:'#52b788'},data:isCategory?d.grossData:grossPairs},
+        {name:'理论呼吸速率',type:'line',smooth:true,symbol:'none',lineStyle:{width:1.5,type:'dotted',color:'#e67e22'},data:isCategory?d.respData:respPairs}
+    ];
+    if(ct==='cvLc'){o.series.forEach(function(s){s.type='bar';s.smooth=false;s.lineStyle=undefined})}
+    aiChart.setOption(o,{notMerge:true});
+    _aiModelRendered=ct;
+    var explEl=document.getElementById('aiExplain');
+    if(explEl){
+        var html=_getExplainHTML(ct,d);
+        if(html){explEl.innerHTML=html;explEl.classList.add('show');}
+        else{explEl.innerHTML='';explEl.classList.remove('show');}
+    }
+}
+
+/* ========== EXPORT ========== */
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();if(url.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(url),1e3)}
+
+function expImg(){if(!groups.length){toast('请先添加实验组');return}dl(myChart.getDataURL({type:'png',pixelRatio:2,backgroundColor:'#0b1623'}),'光合作用实验_'+curChart+'.png');toast('图表已导出')}
+
+function expAllImg(){
+    if(!groups.length){toast('请先添加实验组');return}
+    var saved=curChart,types=['cvLux','cvCo2','cvTmp','cvWater','cvMineral','cvLc'],nm={cvLux:'光照强度',cvCo2:'二氧化碳浓度',cvTmp:'温度',cvWater:'水分',cvMineral:'无机盐',cvLc:'光质'},idx=0;
+    _noAnim=true;
+    function next(){
+        if(idx>=types.length){_noAnim=false;curChart=saved;_chartInited='';renderChart();toast('全部图表已导出');return}
+        var t=types[idx];curChart=t;_chartInited='';renderChart();
+        setTimeout(function(){dl(myChart.getDataURL({type:'png',pixelRatio:2,backgroundColor:'#0b1623'}),'光合作用_'+nm[t]+'.png');idx++;next()},50);
+    }
+    next();
+}
+
+function expCSV(){
+    if(!groups.length){toast('请先添加实验组');return}
+    let c='\uFEFF实验组,材料,光照强度(lux),温度(°C),CO₂浓度(%),水分(%),无机盐(%),光质,净光合速率(μmol O₂/m²/s),呼吸速率(μmol O₂/m²/s),总光合速率(μmol O₂/m²/s)\n';
+    groups.forEach(g=>{const r=calcRate(g),gr=grossRate(g),re=respRate(g),lv=rl(r),m=MATS[g.mat];c+=`组${g.id},${m.name},${g.lux},${g.temp},${(g.co2/100).toFixed(2)},${g.water},${g.mineral},${CNAME[g.lc]},${r.toFixed(2)},${re.toFixed(2)},${gr.toFixed(2)}\n`});
+    c+='\n时间序列数据\n时间(s)'+groups.map(g=>',组'+g.id+' O₂(mL)').join('')+'\n';
+    var ml=Math.max.apply(null,groups.map(function(g){return g.o2h.length}));
+    for(var i=0;i<ml;i++){var t0=(groups[0]&&groups[0].o2h[i])?groups[0].o2h[i].t:'';c+=t0+groups.map(function(g){var p=g.o2h[i];return ','+(p&&p.o2!=null?p.o2.toFixed(3):'')}).join('')+'\n'}
+    dl(URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'})),'光合作用实验数据.csv');toast('CSV 已导出');
+}
+
+function expReport(){
+    if(!groups.length){toast('请先添加实验组');return}
+    var saved=curChart,imgs={},ct=VAR_CHART[ctrlVar];
+    _noAnim=true;
+    curChart=ct;_chartInited='';renderChart();
+    setTimeout(function(){
+        imgs[ct]=myChart.getDataURL({type:'png',pixelRatio:2,backgroundColor:'#fff'});
+        _noAnim=false;curChart=saved;_chartInited='';renderChart();buildRpt(imgs);
+    },50);
+}
+function buildRpt(imgs){
+    const rows=groups.map(g=>{const r=calcRate(g),gr=grossRate(g),re=respRate(g),lv=rl(r),m=MATS[g.mat];
+        return`<tr><td>组${g.id}</td><td>${m.name}</td><td>${g.lux}lux</td><td>${g.temp}°C</td><td>${(g.co2/100).toFixed(2)}%</td><td>${g.water}%</td><td>${g.mineral}%</td><td>${CNAME[g.lc]}</td><td style="font-weight:bold;color:${r>=0?'#2d6a4f':'#c0392b'}">${r>=0?'+':''}${r.toFixed(2)}</td><td style="color:#c0392b">${re.toFixed(2)}</td><td style="color:#2d6a4f">${gr.toFixed(2)}</td></tr>`}).join('');
+    const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>光合作用实验报告</title>
+<style>body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;max-width:960px;margin:0 auto;padding:40px 20px;color:#333;line-height:1.8}h1{text-align:center;color:#2d6a4f;border-bottom:3px solid #52b788;padding-bottom:12px}h2{color:#2d6a4f;margin-top:30px;border-left:4px solid #52b788;padding-left:12px}table{;border-collapse:collapse;margin:16px 0;font-size:13px}th,td{border:1px solid #ddd;padding:8px 10px;text-align:center}th{background:#f0f7f4;color:#2d6a4f}tr:nth-child(even){background:#fafafa}.con{background:#f0f7f4;border:1px solid #b7e4c7;border-radius:8px;padding:16px;margin:20px 0}.con strong{color:#2d6a4f}img{;max-width:800px;margin:16px auto;display:block;border:1px solid #eee;border-radius:8px}.fm{text-align:center;background:#f0f7f4;padding:12px;border-radius:8px;font-size:16px;color:#2d6a4f;margin:16px 0}.ft{text-align:center;color:#999;font-size:12px;margin-top:40px;border-top:1px solid #eee;padding-top:16px}</style></head><body>
+<h1>探究环境因素对光合作用强度的影响<br><small style="font-size:14px;color:#888">实验报告</small></h1>
+<p style="text-align:center;color:#888">生成时间：${new Date().toLocaleString('zh-CN')}</p>
+<h2>一、实验原理</h2>
+<div class="fm">6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O（光能，叶绿体）</div>
+<p>本实验探究 <b>${{lux:'光照强度',co2:'CO₂浓度',temp:'温度',water:'水分供给',mineral:'无机盐浓度',lc:'光质'}[ctrlVar]}</b> 对光合作用强度的影响，利用叶圆片上浮法观察叶片光合产氧速率及累计产氧量变化，同时考虑细胞呼吸消耗，衡量净光合作用强度差异。</p>
+<h2>二、实验数据</h2>
+<table><thead><tr><th>实验组</th><th>材料</th><th>光照强度</th><th>温度</th><th>CO₂浓度</th><th>水分</th><th>无机盐</th><th>光质</th><th>净光合速率<br>(μmol/m²/s)</th><th>呼吸速率<br>(μmol/m²/s)</th><th>总光合速率<br>(μmol/m²/s)</th></tr></thead><tbody>${rows}</tbody></table>
+<h2>三、图表分析</h2>
+<p><b>${{lux:'光照强度',co2:'二氧化碳浓度',temp:'温度',water:'水分',mineral:'无机盐',lc:'光质'}[ctrlVar]} — 光合速率</b></p><img src="${imgs[VAR_CHART[ctrlVar]]}">
+<h2>四、实验结论</h2>
+<div class="con">${document.getElementById('conclusionBox').innerHTML}</div>
+<div class="ft">本报告由「光合作用虚拟实验室」自动生成</div></body></html>`;
+    dl(URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),'光合作用实验报告.html');toast('完整报告已导出');
+}
+
+/* ========== MAIN LOOP ========== */
+let lastTk=0,chartTk=0;
+function loop(ts){
+    groups.forEach(g=>drawG(g,ts));
+    if(running&&ts-lastTk>=1000){
+        gTime++;updO2();updTable();lastTk=ts;
+        var td=document.getElementById('timerDisp');if(td)td.textContent='已运行 '+fmtRealTime(gTime);
+        // 每秒推送增量数据，ECharts 自动平滑过渡
+        tickChart();
+    }
+    // 定量模式：持续渲染操作台以更新液滴动画
+    if(expType==='quantitative'&&(running||_qop._ready)){if(!op.ctx){initQuantOpCvs();}else{renderQuantOpCvs();}}
+    requestAnimationFrame(loop);
+}
+window.addEventListener('DOMContentLoaded',()=>{console.log('[DOMContentLoaded] main init start');initMaterials();initEquipBar();console.log('[DOMContentLoaded] main init done');myChart=echarts.init(document.getElementById('mainChart'));window.addEventListener('resize',()=>{myChart.resize();if(aiChart)aiChart.resize();initOpCvs()});updChartTabs();updTable();renderChart();toggleQuantSections()});
+requestAnimationFrame(loop);
+
+function lbl(ctx,x,y,t){ctx.fillStyle='rgba(200,215,225,.75)';ctx.font='9px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.fillText(t,x,y)}
+function rgba2(h,a){return'rgba('+parseInt(h.slice(1,3),16)+','+parseInt(h.slice(3,5),16)+','+parseInt(h.slice(5,7),16)+','+a+')'}
+function rRect2(ctx,x,y,w,h,r){ctx.beginPath();rRect2Path(ctx,x,y,w,h,r);ctx.fill()}
+function rRect2Path(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath()}
+
+/* ========== AI 问答助手 ========== */
+var _chatHistory=[];
+var _chatStreaming=false;
+
+function toggleChat(){
+    var panel=document.getElementById('chatPanel');
+    panel.classList.toggle('show');
+    if(panel.classList.contains('show')){
+        setTimeout(function(){document.getElementById('chatInput').focus()},100);
+    }
+}
+
+function chatKeyDown(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChatMessage();}
+}
+
+function buildChatSystemPrompt(){
+    var varNames={lux:'光照强度',co2:'CO₂浓度',temp:'温度',water:'水分供给',mineral:'无机盐浓度',lc:'光质'};
+    var matName=(MATS[curMat]&&MATS[curMat].name)||curMat;
+    var expDesc=expType==='qualitative'?'定性实验（叶圆片上浮法）':'定量实验（红色液滴移动法）';
+    var varDesc=varNames[ctrlVar]||ctrlVar;
+    var groupInfo='';
+    if(groups.length){
+        groupInfo='\n- 当前实验组（'+groups.length+'组）：';
+        groups.slice(0,5).forEach(function(g,i){
+            groupInfo+='\n  第'+(i+1)+'组: 光照'+g.lux+'lux, 温度'+g.temp+'°C, CO₂'+(g.co2/100).toFixed(2)+'%, 水分'+g.water+'%, 无机盐'+g.mineral+'%';
+        });
+        if(groups.length>5)groupInfo+='\n  ...共'+groups.length+'组';
+    }
+    return '你是一位经验丰富的高中生物老师，专门辅导学生理解「探究环境因素对光合作用强度的影响」实验。\n\n'+
+        '当前实验上下文：\n'+
+        '- 实验材料：'+matName+'\n'+
+        '- 实验类型：'+expDesc+'\n'+
+        '- 探究变量（自变量）：'+varDesc+'\n'+
+        '- 因变量：O₂释放速率（净光合速率）'+groupInfo+'\n\n'+
+        '回答要求：\n'+
+        '1. 用简洁通俗的语言回答，适合高中生理解水平\n'+
+        '2. 适当使用生物学术语并加以解释\n'+
+        '3. 可以结合当前实验上下文举例说明\n'+
+        '4. 涉及公式时注明：净光合 = 总(实际)光合 - 呼吸\n'+
+        '5. 回答控制在200字以内，除非学生要求详细解释';
+}
+
+function sendChatMessage(){
+    if(_chatStreaming)return;
+    var input=document.getElementById('chatInput');
+    var text=input.value.trim();
+    if(!text)return;
+    input.value='';
+    input.style.height='auto';
+
+    appendChatMsg('user',text);
+    _chatHistory.push({role:'user',content:text});
+
+    var msgEl=appendChatMsg('ai','');
+    var cursor=document.createElement('span');
+    cursor.className='chat-cursor';
+    msgEl.appendChild(cursor);
+
+    _chatStreaming=true;
+    document.getElementById('chatSendBtn').disabled=true;
+
+    var messages=[{role:'system',content:buildChatSystemPrompt()}];
+    var recent=_chatHistory.slice(-20);
+    messages=messages.concat(recent);
+
+    var body=JSON.stringify({
+        model:'deepseek-v4-pro',
+        messages:messages,
+        temperature:0.7,
+        max_tokens:8192,
+        stream:true
+    });
+
+    fetch('https://api.deepseek.com/chat/completions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+API_KEY},
+        body:body
+    }).then(function(res){
+        if(!res.ok)throw new Error('API 错误 ('+res.status+')');
+        var reader=res.body.getReader();
+        var decoder=new TextDecoder();
+        var buffer='';
+        var fullContent='';
+
+        function pump(){
+            return reader.read().then(function(result){
+                if(result.done){
+                    finishStream(msgEl,cursor,fullContent);
+                    return;
+                }
+                buffer+=decoder.decode(result.value,{stream:true});
+                var lines=buffer.split('\n');
+                buffer=lines.pop();
+                lines.forEach(function(line){
+                    line=line.trim();
+                    if(!line||!line.startsWith('data:'))return;
+                    var data=line.slice(5).trim();
+                    if(data==='[DONE]'){finishStream(msgEl,cursor,fullContent);return;}
+                    try{
+                        var obj=JSON.parse(data);
+                        var delta=obj.choices&&obj.choices[0]&&obj.choices[0].delta;
+                        if(delta&&delta.content){
+                            fullContent+=delta.content;
+                            if(cursor.parentNode)cursor.parentNode.removeChild(cursor);
+                            msgEl.innerHTML=renderMarkdown(fullContent);
+                            msgEl.appendChild(cursor);
+                            scrollChatBottom();
+                        }
+                    }catch(e){}
+                });
+                return pump();
+            });
+        }
+        return pump();
+    }).catch(function(err){
+        if(cursor.parentNode)cursor.parentNode.removeChild(cursor);
+        msgEl.textContent='';
+        msgEl.classList.add('error');
+        msgEl.textContent='请求失败：'+err.message;
+        _chatStreaming=false;
+        document.getElementById('chatSendBtn').disabled=false;
+    });
+}
+
+function finishStream(msgEl,cursor,fullContent){
+    if(cursor.parentNode)cursor.parentNode.removeChild(cursor);
+    msgEl.innerHTML=renderMarkdown(fullContent);
+    _chatHistory.push({role:'assistant',content:fullContent});
+    _chatStreaming=false;
+    document.getElementById('chatSendBtn').disabled=false;
+}
+
+function appendChatMsg(role,text){
+    var box=document.getElementById('chatMessages');
+    var el=document.createElement('div');
+    el.className='chat-msg '+role;
+    if(role==='ai')el.innerHTML=renderMarkdown(text);
+    else el.textContent=text;
+    box.appendChild(el);
+    scrollChatBottom();
+    return el;
+}
+
+function escapeHtml(s){
+    return String(s||'').replace(/[&<>"']/g,function(ch){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+}
+
+function renderInlineMarkdown(s){
+    return escapeHtml(s)
+        .replace(/`([^`]+)`/g,'<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+        .replace(/__([^_]+)__/g,'<strong>$1</strong>')
+        .replace(/\*([^*\n]+)\*/g,'<em>$1</em>');
+}
+
+function renderMarkdown(md){
+    md=String(md||'').replace(/\r\n/g,'\n');
+    var blocks=[],out=[],codeIdx=0;
+    md=md.replace(/```([\s\S]*?)```/g,function(_,code){
+        var key='@@CODE'+(codeIdx++)+'@@';
+        blocks.push({key:key,html:'<pre><code>'+escapeHtml(code.replace(/^\w+\n/,''))+'</code></pre>'});
+        return '\n'+key+'\n';
+    });
+    var lines=md.split('\n'),list=null,para=[];
+    function flushPara(){
+        if(para.length){out.push('<p>'+renderInlineMarkdown(para.join(' '))+'</p>');para=[];}
+    }
+    function closeList(){
+        if(list){out.push('</'+list+'>');list=null;}
+    }
+    lines.forEach(function(raw){
+        var line=raw.trim();
+        if(!line){flushPara();closeList();return}
+        var block=blocks.find(function(b){return b.key===line});
+        if(block){flushPara();closeList();out.push(block.html);return}
+        var h=line.match(/^#{1,4}\s+(.+)$/);
+        if(h){flushPara();closeList();out.push('<h4>'+renderInlineMarkdown(h[1])+'</h4>');return}
+        var ul=line.match(/^[-*]\s+(.+)$/);
+        if(ul){flushPara();if(list!=='ul'){closeList();list='ul';out.push('<ul>')}out.push('<li>'+renderInlineMarkdown(ul[1])+'</li>');return}
+        var ol=line.match(/^\d+[.)]\s+(.+)$/);
+        if(ol){flushPara();if(list!=='ol'){closeList();list='ol';out.push('<ol>')}out.push('<li>'+renderInlineMarkdown(ol[1])+'</li>');return}
+        closeList();para.push(line);
+    });
+    flushPara();closeList();
+    return out.join('');
+}
+
+function scrollChatBottom(){
+    var box=document.getElementById('chatMessages');
+    box.scrollTop=box.scrollHeight;
+}
+</script>
+</body>
+</html>
